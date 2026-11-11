@@ -1,0 +1,435 @@
+/* Alte Portal — riddled.ai style
+   Four colours. No boxes, no borders, no shadows. Space separates things.
+   Everything lives in one cascade layer: important declarations inside a layer
+   beat the site's unlayered !important rules regardless of their specificity. */
+
+@font-face { font-family: "FiraGO"; font-weight: 400; font-style: normal; font-display: swap;
+  src: local("FiraGO Regular"), local("FiraGO-Regular"), url("chrome-extension://__MSG_@@extension_id__/fonts/firago-400.woff2") format("woff2"); }
+@font-face { font-family: "FiraGO"; font-weight: 500; font-style: normal; font-display: swap;
+  src: local("FiraGO Medium"), local("FiraGO-Medium"), url("chrome-extension://__MSG_@@extension_id__/fonts/firago-500.woff2") format("woff2"); }
+@font-face { font-family: "Noto Serif Georgian"; font-weight: 400; font-display: swap;
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/serif-georgian.woff2") format("woff2");
+  unicode-range: U+0589, U+10A0-10FF, U+1C90-1CBA, U+1CBD-1CBF, U+205A, U+2D00-2D2F, U+2E31; }
+@font-face { font-family: "Noto Serif Georgian"; font-weight: 400; font-display: swap;
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/serif-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@layer sx {
+
+/* ---------- Tokens ---------- */
+html.sx {
+  /* Midnight Lavender: charcoal foundation, purple accents. The timetable keeps its weekday colours. */
+  --bg: #1C1E1F;         /* page */
+  --box: #25272A;        /* box surface: one step up from the page */
+  --box-hi: #2E3035;     /* hovered box */
+  --line: #393B41;       /* 1px box edge */
+  --well: #141516;       /* inset surface: inputs, nested panels */
+  --fg: #F2EDEF;
+  --fg2: #A6A6AA;
+  --fg3: #93939A;
+  --pri: #9360E3;        /* primary accent: fills, active page */
+  --pri2: #9D6EE4;       /* secondary accent */
+  --btn: #9B6EE8;        /* buttons and interactive elements */
+  --acc: #B99CF3;        /* accent as text on dark surfaces (lighter, for contrast) */
+  --red: #9D6EE4;        /* AlteX wordmark "X" */
+  --sage: #CDBBF8;       /* positive tone: good grades, balance, today */
+  --clay: #DE8DB8;       /* warning tone (orchid, same family): failing grades, debts, overdue */
+  --tt: #8fae7e;         /* timetable box on the main page keeps its own colour */
+  --grad: linear-gradient(135deg, #8B57DE 0%, #7445CB 100%);  /* deep enough for white text */
+  --shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 12px 32px -16px rgba(0, 0, 0, .65);
+  --r-lg: 20px;          /* large boxes */
+  --r: 14px;             /* small boxes, panels */
+  --sans: "FiraGO", "Noto Sans Georgian", sans-serif;
+  --serif: var(--sans);  /* data values: the same clean sans (was a serif) */
+  --col: 880px;          /* reading column */
+  --wide: 1200px;        /* dashboard, timetable, programme */
+  --pad: 32px;
+  color-scheme: dark;
+
+  /* Angular Material tokens → the four colours */
+  --mat-sys-primary: var(--fg); --mat-sys-on-primary: var(--bg);
+  --mat-sys-surface: var(--bg); --mat-sys-on-surface: var(--fg); --mat-sys-on-surface-variant: var(--fg2);
+  --mat-table-background-color: transparent; --mat-table-header-headline-color: var(--fg3);
+  --mat-table-row-item-label-text-color: var(--fg); --mat-table-row-item-outline-color: transparent;
+  --mat-dialog-container-color: var(--bg); --mat-dialog-subhead-color: var(--fg); --mat-dialog-supporting-text-color: var(--fg2);
+  --mat-select-panel-background-color: var(--bg); --mat-select-enabled-trigger-text-color: var(--fg); --mat-select-enabled-arrow-color: var(--fg2);
+  --mat-option-label-text-color: var(--fg2); --mat-option-selected-state-label-text-color: var(--fg);
+  --mat-option-hover-state-layer-color: transparent; --mat-option-selected-state-layer-color: transparent; --mat-option-focus-state-layer-color: transparent;
+  --mat-menu-container-color: var(--bg); --mat-menu-item-label-text-color: var(--fg2);
+  --mat-form-field-filled-container-color: transparent; --mat-form-field-filled-input-text-color: var(--fg);
+  --mat-form-field-filled-label-text-color: var(--fg3); --mat-form-field-filled-focus-label-text-color: var(--fg2);
+  --mat-form-field-outlined-input-text-color: var(--fg); --mat-form-field-outlined-label-text-color: var(--fg3);
+  --mat-form-field-enabled-select-arrow-color: var(--fg2); --mat-form-field-state-layer-color: transparent;
+  --mat-tab-header-active-label-text-color: var(--fg); --mat-tab-header-inactive-label-text-color: var(--fg2);
+  --mat-tab-header-active-focus-label-text-color: var(--fg); --mat-tab-header-active-hover-label-text-color: var(--fg);
+  --mat-radio-selected-icon-color: var(--fg); --mat-radio-unselected-icon-color: var(--fg3); --mat-radio-label-text-color: var(--fg);
+  --mat-checkbox-selected-icon-color: var(--fg);
+  --mat-progress-spinner-active-indicator-color: var(--fg);
+  --mat-datepicker-calendar-container-background-color: var(--bg); --mat-datepicker-calendar-date-text-color: var(--fg2);
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--fg); --mat-datepicker-calendar-date-selected-state-text-color: var(--bg);
+  --mat-datepicker-calendar-header-text-color: var(--fg); --mat-datepicker-calendar-body-label-text-color: var(--fg3);
+  --mat-tooltip-container-color: var(--fg); --mat-tooltip-supporting-text-color: var(--bg);
+}
+
+/* ---------- Reset: one background, no boxes ---------- */
+html.sx, html.sx body { background: var(--bg) !important; color: var(--fg) !important; }
+html.sx *, html.sx *::before, html.sx *::after {
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+  border-radius: 0 !important;
+  transition: none !important;
+  animation: none !important;
+}
+/* Every element takes its parent's colour unless a rule below says otherwise */
+html.sx :where(body *:not(svg, svg *)) { color: inherit !important; }
+/* Form controls keep a visible mark (otherwise they stop working visually) */
+html.sx :is(.mdc-radio__outer-circle, .mdc-checkbox__background) { border-color: var(--fg2) !important; border-radius: 999px !important; }
+html.sx .mdc-checkbox__background { border-radius: 0 !important; }
+html.sx .mdc-radio__inner-circle { border-color: var(--fg) !important; border-radius: 999px !important; }
+
+/* Typography: one sans for everything, serif for data */
+html.sx :where(body, body *:not(mat-icon, .material-icons, .mat-icon)) {
+  font-family: var(--sans) !important;
+  font-weight: 400 !important;
+  font-size: 17px !important;
+  line-height: 1.55 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+html.sx body { -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+html.sx a { color: inherit !important; text-decoration: none !important; }
+html.sx ::selection { background-color: var(--fg) !important; color: var(--bg) !important; }
+html.sx a:focus-visible { text-decoration: underline 1px var(--fg2) !important; text-underline-offset: 6px !important; }
+html.sx mat-icon, html.sx .mat-icon { color: var(--fg2) !important; }
+
+/* Decoration removed: clipart icons, divider rules, header avatar */
+html.sx :is(.topMenuItem img, .dashboard-item .icon-wrapper, .personalDataList .card > div > img,
+            .page-border, .user-menu .user-avatar, .user-menu mat-icon, .schoolName, .mat-mdc-button-persistent-ripple,
+            .mat-ripple-element, .mdc-line-ripple, .mat-mdc-form-field-focus-overlay, .mdc-tab-indicator) { display: none !important; }
+html.sx :is(.company-logo img, .flags img) { filter: grayscale(1) brightness(1.5) !important; }
+
+/* ---------- Column ---------- */
+html.sx .width, html.sx student-tables-component {
+  display: block;
+  max-width: var(--col) !important; width: auto !important;
+  margin-inline: auto !important; padding-inline: var(--pad) !important; box-sizing: content-box !important;
+  text-align: left !important;
+}
+/* The dashboard needs room for three columns; its header follows it */
+html.sx:has(dashboard-component, student-tables-component, program-view) :is(.width, student-tables-component) { max-width: var(--wide) !important; }
+html.sx .all-page-container { padding-top: 96px !important; padding-bottom: 96px !important; min-height: 0 !important; }
+
+/* ---------- Header ---------- */
+html.sx .user-area-wrapper.navbar { height: 88px !important; min-height: 0 !important; padding: 0 !important; align-items: center !important; }
+html.sx .user-area { height: 100% !important; align-items: center !important; gap: 14px; margin: 0 !important; padding: 0 !important; }
+html.sx .company-logo { width: 24px !important; height: 24px !important; margin: 0 !important; padding: 0 !important; display: grid !important; place-items: center; }
+html.sx .company-logo img { width: 24px !important; height: 24px !important; }
+html.sx .hello-text { margin: 0 !important; color: var(--fg) !important; font-size: 18px !important; }
+html.sx .user-menu-top, html.sx .user-menu { align-self: center !important; align-items: center !important; height: auto !important; }
+html.sx .user-menu { cursor: pointer; }
+html.sx .userName { color: var(--fg2) !important; font-size: 15px !important; }
+html.sx .user-menu:hover .userName { color: var(--fg) !important; transition: color 150ms !important; }
+
+/* ---------- Titles ---------- */
+html.sx :is(.commandsh3, h1) {
+  font-size: 52px !important; font-weight: 500 !important; line-height: 1.1 !important;
+  letter-spacing: -0.03em !important; color: var(--fg) !important; margin: 0 0 48px !important;
+}
+html.sx :is(h2, h3:not(.commandsh3), .card-title, .program-title) {
+  font-size: 26px !important; font-weight: 500 !important; line-height: 1.3 !important;
+  letter-spacing: -0.015em !important; color: var(--fg) !important; margin: 0 0 20px !important;
+}
+
+/* ---------- Pills (top menu, buttons) ----------
+   :where() keeps these at low specificity so state rules (active) win predictably. */
+html.sx :where(.topMenuItem > a, .mat-mdc-button-base:not(.mat-mdc-icon-button):not(.mat-mdc-tab-link):not(.mat-mdc-tab),
+            .details-button, .ini-button, .create_new_journal) {
+  display: inline-flex !important; align-items: center !important; gap: 8px;
+  width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important;
+  margin: 0 !important; padding: 8px 16px !important;
+  border-radius: 999px !important;
+  color: var(--fg2) !important; font-size: 15px !important; line-height: 1.4 !important;
+  transition: background-color 150ms linear, color 150ms linear !important;
+}
+html.sx :where(.topMenuItem > a, .mat-mdc-button-base:not(.mat-mdc-icon-button):not(.mat-mdc-tab-link):not(.mat-mdc-tab),
+            .details-button, .ini-button, .create_new_journal) * { color: inherit !important; font-size: 15px !important; line-height: 1.4 !important; }
+html.sx :where(.topMenuItem > a, .mat-mdc-button-base:not(.mat-mdc-icon-button):not(.mat-mdc-tab-link):not(.mat-mdc-tab),
+            .details-button, .ini-button, .create_new_journal):is(:hover, :focus-visible) {
+  background-color: var(--box-hi) !important; color: var(--fg) !important; text-decoration: none !important;
+}
+
+/* Counts: ochre; zero is hidden (content.js marks it) */
+html.sx :is(.notify, .mat-badge-content) {
+  position: static !important; inset: auto !important; transform: none !important; order: 3;
+  display: inline !important; width: auto !important; height: auto !important; min-width: 0 !important;
+  margin: 0 !important; padding: 0 !important; color: var(--acc) !important; font-size: 15px !important; line-height: 1.4 !important;
+}
+html.sx :is(.notify, .mat-badge-content)[data-sx-zero],
+html.sx .mat-badge-hidden .mat-badge-content { display: none !important; }
+
+/* ---------- Navigation bar (inner pages) ----------
+   One pinned row: six main sections, the rest under "მეტი · More" (built by content.js).
+   The site's mobile drawer and hamburger are replaced by this bar on every width. */
+html.sx user-menu-component {
+  display: block; position: sticky; top: -88px; z-index: 45; background-color: var(--bg) !important;
+}
+html.sx .topMenuTo { position: static !important; background-color: var(--bg) !important; border-bottom: 1px solid var(--line) !important; }
+html.sx .topMenu {
+  position: static !important; transform: none !important; height: auto !important; width: auto !important;
+  min-width: 0 !important; max-width: none !important; overflow: visible !important;
+}
+html.sx :is(.toggleButton, .topMenu .user-area-wrapper) { display: none !important; }
+html.sx .topMenuItems {
+  display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important; align-items: center; gap: 4px !important;
+  margin: 0 !important; padding: 10px 0 !important; justify-content: safe center !important; text-align: left !important; /* centred, never clipped when it scrolls */
+  overflow-x: auto; scrollbar-width: none;
+}
+html.sx .topMenuItems::-webkit-scrollbar { display: none; }
+html.sx .topMenuItem { flex: 0 0 auto !important; width: auto !important; list-style: none; order: 10; }
+/* Five sections in the bar; everything else is under "More" or on the main page */
+html.sx .topMenuItem:not(:has(> a:is([href="/calendar"], [href="/registration"], [href="/programs"], [href="/finances"], [href="/chancellery"]))) { display: none !important; }
+html.sx .topMenuItem:has(> a[href="/calendar"]) { order: 1; }
+html.sx .topMenuItem:has(> a[href="/registration"]) { order: 2; }
+html.sx .topMenuItem:has(> a[href="/programs"]) { order: 3; }
+html.sx .topMenuItem:has(> a[href="/finances"]) { order: 4; }
+html.sx .topMenuItem:has(> a[href="/chancellery"]) { order: 5; }
+html.sx .topMenuItems > .sx-more { order: 20; }
+html.sx .topMenuItems, html.sx .topMenuItems > li { list-style: none !important; } /* the More <li> is ours; no bullet */
+html.sx .menu-text { margin: 0 !important; white-space: nowrap; }
+html.sx .topMenuItem > a > div:has(> img) { display: none !important; }
+
+html.sx :is(.topMenuItem > a, .sx-more-btn) {
+  display: inline-flex !important; align-items: center !important; gap: 8px; height: auto !important; width: auto !important;
+  padding: 9px 16px !important; border-radius: 999px !important; cursor: pointer; white-space: nowrap;
+  color: var(--fg2) !important; font-size: 15px !important; line-height: 1.4 !important;
+  transition: background-color 150ms linear, color 150ms linear !important;
+}
+html.sx :is(.topMenuItem > a, .sx-more-btn) * { font-size: inherit !important; line-height: inherit !important; }
+html.sx :is(.topMenuItem > a, .sx-more-btn):is(:hover, :focus-visible) { background-color: var(--box-hi) !important; color: var(--fg) !important; }
+html.sx :is(.topMenuItem > a.active, .sx-more.sx-active > .sx-more-btn) {
+  background-color: color-mix(in srgb, var(--acc) 16%, var(--box)) !important; color: var(--acc) !important;
+}
+html.sx .sx-more-btn::after {
+  content: ""; width: 6px; height: 6px; margin: -3px 0 0 2px; border: solid currentColor !important; border-width: 0 1.5px 1.5px 0 !important;
+  transform: rotate(45deg); transition: transform 200ms var(--ease, ease) !important;
+}
+html.sx .sx-more.sx-open .sx-more-btn::after { transform: translateY(3px) rotate(225deg); }
+html.sx .sx-more.sx-open .sx-more-btn { background-color: var(--box-hi) !important; color: var(--fg) !important; }
+
+/* Dropdown: positioned by content.js (fixed), so the scrollable bar never clips it */
+@keyframes sx-drop { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+html.sx .sx-more-menu {
+  position: fixed; z-index: 70; display: none; min-width: 300px; padding: 8px !important;
+  background-color: var(--box) !important; border: 1px solid var(--line) !important; border-radius: 16px !important;
+}
+html.sx .sx-more.sx-open .sx-more-menu { display: flex; flex-direction: column; gap: 2px; animation: sx-drop 180ms var(--ease, ease) both !important; transform-origin: top left; }
+html.sx .sx-more-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 10px 14px !important;
+  border-radius: 10px !important; text-align: left; cursor: pointer; transition: background-color 150ms linear !important;
+}
+html.sx .sx-more-item:is(:hover, :focus-visible) { background-color: var(--box-hi) !important; }
+html.sx .sx-more-item .sx-ka { font-size: 16px !important; color: var(--fg) !important; }
+html.sx .sx-more-item .sx-en { font-size: 13px !important; color: var(--fg3) !important; }
+html.sx .sx-more-item.sx-active .sx-ka { color: var(--acc) !important; }
+
+/* ---------- Dashboard ---------- */
+/* Row widths are built from the container's 16px gap + margins so each row fills exactly. */
+html.sx .dashboard-item-container {
+  display: flex !important; flex-wrap: wrap !important; align-items: stretch;
+  gap: 16px !important; padding: 0 !important; text-align: left !important;
+}
+html.sx .dashboard-item-wrapper { display: block !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+html.sx .dashboard-item-wrapper, html.sx .dashboard-item-wrapper * { text-align: left !important; }
+html.sx .dashboard-item {
+  position: static !important; text-align: left !important; box-sizing: border-box !important;
+  background-color: var(--box) !important; border: 1px solid var(--line) !important;
+  transition: background-color 150ms linear, border-color 150ms linear !important;
+}
+html.sx .dashboard-item .title { position: static !important; margin: 0 !important; padding: 0 !important; width: auto !important; }
+
+/* Three main boxes: title on top, key value in ochre, caption at the bottom */
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) { flex: 0 0 calc((100% - 32px) / 3 - 0.5px) !important; margin: 0 0 32px !important; }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"])[href="/learningCard"] { order: -3; }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"])[href="/tables"] { order: -2; }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"])[href="/tasks-books"] { order: -1; }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .dashboard-item {
+  display: flex !important; flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important;
+  width: auto !important; height: 100% !important; min-height: 400px; margin: 0 !important; padding: 40px 36px 36px !important;
+}
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):is(:hover, :focus-visible) .dashboard-item { border-color: var(--acc) !important; }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) :is(.mat-badge-content, .notify) { display: none !important; }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .title {
+  font-size: 48px !important; font-weight: 500 !important; line-height: 1.05 !important; letter-spacing: -0.03em !important;
+  color: var(--fg) !important; padding-bottom: 28px !important; border-bottom: 1px solid var(--line) !important;
+}
+html.sx .sx-data { display: flex; flex-direction: column; flex: 1; padding-top: 28px; }
+html.sx .sx-data .sx-val { display: block; font-family: var(--serif) !important; font-size: 20px !important; line-height: 1.5 !important; color: var(--fg2) !important; }
+html.sx .sx-data .sx-val:first-child { font-size: 30px !important; line-height: 1.25 !important; color: var(--acc) !important; margin-bottom: 10px; }
+html.sx .sx-data .sx-cap { display: block; margin-top: auto; padding-top: 28px; font-size: 14px !important; line-height: 1.5 !important; color: var(--fg3) !important; }
+
+/* Everything else: small quiet boxes, four per row */
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) { flex: 0 0 calc((100% - 48px) / 4 - 0.5px) !important; }
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .dashboard-item {
+  display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
+  width: auto !important; height: 84px !important; margin: 0 !important; padding: 0 24px !important;
+}
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .title { color: var(--fg3) !important; font-size: 15px !important; line-height: 1.35 !important; transition: color 150ms linear !important; }
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):is(:hover, :focus-visible) .dashboard-item { background-color: var(--box-hi) !important; }
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):is(:hover, :focus-visible) .title { color: var(--fg) !important; }
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) :is(.mat-badge-content, .notify) { margin-left: 12px !important; }
+
+/* ---------- Boxes on inner pages ---------- */
+html.sx :is(.mat-elevation-z8, .personalDataList .card, .mat-expansion-panel, .ini-block,
+            student-tables-component .mat-mdc-card, .calendar, .program-wrapper, .semester-wrapper, .template_panel, .page-messages) {
+  background-color: var(--box) !important; border: 1px solid var(--line) !important;
+  padding: 28px 32px !important; box-sizing: border-box !important;
+}
+html.sx :is(.mat-elevation-z8, .mat-expansion-panel) :is(.mat-elevation-z8, .mat-expansion-panel) { background-color: transparent !important; border-color: transparent !important; padding: 0 !important; }
+
+/* ---------- Tables: space instead of lines ---------- */
+html.sx :is(.mat-mdc-table, mat-table, table) { width: 100% !important; }
+html.sx :is(.semester-child, .mat-elevation-z8, .curation_cont, .program-wrapper, .calendar) { overflow-x: auto !important; }
+html.sx :is(mat-header-row, .mat-mdc-header-row) { min-height: 0 !important; padding: 0 0 8px !important; }
+html.sx :is(mat-header-cell, .mat-mdc-header-cell, th) { color: var(--fg3) !important; font-size: 15px !important; padding: 0 12px 0 0 !important; text-align: left !important; }
+html.sx :is(mat-row, .mat-mdc-row) { min-height: 0 !important; padding: 10px 0 !important; }
+html.sx :is(mat-row, .mat-mdc-row):has(> .mat-column-expandedDetail) { padding: 0 !important; }
+html.sx :is(mat-cell, .mat-mdc-cell, td) { padding: 0 12px 0 0 !important; color: var(--fg) !important; }
+html.sx :is(mat-cell, .mat-mdc-cell, mat-header-cell, .mat-mdc-header-cell, td, th) { min-width: 0 !important; overflow-wrap: anywhere !important; overflow: visible !important; }
+html.sx :is(mat-cell, .mat-mdc-cell, mat-header-cell, .mat-mdc-header-cell, td, th) * { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+html.sx :is(.curation_cont, .curation_cont *) { text-align: left !important; }
+html.sx .mat-mdc-paginator { color: var(--fg2) !important; }
+
+/* Learning card */
+html.sx .semesters-container { align-items: flex-end !important; margin-bottom: 48px !important; }
+html.sx .semesters { gap: 8px; }
+html.sx .semester-child { margin-bottom: 24px !important; }
+html.sx .semester-child :is(mat-header-row, .mat-mdc-header-row) .mat-column-bookName { color: var(--fg) !important; font-weight: 500 !important; }
+html.sx .semester-child :is(mat-header-row, .mat-mdc-header-row) .mat-column-bookName * { color: inherit !important; font-weight: inherit !important; }
+html.sx :is(mat-cell, .mat-mdc-cell).mat-column-bookName { font-family: var(--serif) !important; font-size: 17px !important; }
+html.sx :is(mat-cell, .mat-mdc-cell):is(.mat-column-prof, .mat-column-credit) { color: var(--fg2) !important; font-size: 14px !important; }
+html.sx :is(mat-cell, .mat-mdc-cell).mat-column-prof * { color: inherit !important; font-size: inherit !important; text-align: left !important; }
+html.sx .mat-column-prof { justify-content: flex-start !important; text-align: left !important; }
+/* learning card column proportions within 720px */
+html.sx .semester-child .mat-column-bookName { flex: 1.7 1 0 !important; }
+html.sx .semester-child .mat-column-prof { flex: 1.2 1 0 !important; }
+html.sx .semester-child :is(.mat-column-credit, .mat-column-score, .mat-column-result) { flex: 0 0 96px !important; justify-content: flex-start !important; }
+html.sx .semester-child .mat-column-details { flex: 0 0 150px !important; justify-content: flex-end !important; }
+html.sx :is(mat-cell, .mat-mdc-cell).mat-column-score { font-family: var(--serif) !important; }
+html.sx .result-color { display: inline !important; width: auto !important; height: auto !important; padding: 0 !important; font-family: var(--serif) !important; color: var(--fg) !important; }
+html.sx .book-label { color: var(--fg3) !important; }
+html.sx .result-color:is([data-grade="F"], [data-grade="FX"]) { color: var(--acc) !important; }
+html.sx .ini-block { margin-top: 24px; }
+html.sx .last-stat h3 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 8px !important; font-size: 14px !important; color: var(--fg2) !important; letter-spacing: 0 !important; }
+html.sx .last-stat h3 mat-icon { display: none !important; }
+html.sx .last-stat h3 span:last-child { font-family: var(--serif) !important; font-size: 18px !important; color: var(--fg) !important; }
+
+/* Personal data */
+html.sx .personalDataList .card { margin: 0 !important; height: auto !important; }
+html.sx .listMenu { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+html.sx .listMenu > :first-child { grid-column: 1 / -1; }
+html.sx .listMenu > * { width: auto !important; max-width: none !important; margin: 0 !important; }
+html.sx mat-progress-spinner circle { stroke: var(--fg2) !important; }
+html.sx .spinner-value { font-family: var(--serif) !important; font-size: 23px !important; color: var(--fg) !important; }
+html.sx .spinner-value * { font-family: var(--serif) !important; font-size: inherit !important; color: var(--fg2) !important; }
+html.sx .status-text { color: var(--fg3) !important; font-size: 13px !important; }
+html.sx .student-name, html.sx .student-name * { font-size: 23px !important; font-weight: 500 !important; letter-spacing: -0.015em !important; color: var(--fg) !important; }
+html.sx :is(.program-name, .doc-links, .doc-links *) { color: var(--fg2) !important; font-size: 14px !important; }
+html.sx .user-avatar-image img { border-radius: 999px !important; }
+html.sx .student-card-qr { display: flex !important; justify-content: flex-start !important; text-align: left !important; }
+html.sx .profile-data-line .title { color: var(--fg3) !important; font-size: 14px !important; }
+
+/* Finances */
+html.sx .wrapper-row { color: var(--fg) !important; }
+html.sx .mat-expansion-panel { margin: 0 0 16px !important; padding: 20px 32px !important; }
+html.sx .mat-expansion-panel-header { padding: 0 !important; height: auto !important; min-height: 48px !important; }
+
+/* Tabs: state by colour only */
+html.sx :is(.mdc-tab__text-label, .mdc-tab__text-label *) { color: var(--fg2) !important; }
+html.sx .mdc-tab--active :is(.mdc-tab__text-label, .mdc-tab__text-label *) { color: var(--fg) !important; }
+html.sx :is(.tables-tab-menu, .exam-type-links, .exam-type-link-wrapper, .page-messages ul, .academic-menu) :is(a, div, li) { color: var(--fg2) !important; }
+html.sx :is(.tables-tab-menu, .exam-type-links, .exam-type-link-wrapper, .page-messages ul, .academic-menu) :is(.active, .first, li.active > a) { color: var(--fg) !important; }
+html.sx :is(.program-header-item, .academic-menu-item) { color: var(--fg2) !important; }
+html.sx :is(.program-header-item, .academic-menu-item).active { color: var(--fg) !important; }
+
+/* Calendar / timetable */
+html.sx :is(.day-name, .status-text) { color: var(--fg3) !important; font-size: 13px !important; }
+html.sx .day-number, html.sx .day-number * { font-family: var(--serif) !important; font-size: 23px !important; color: var(--fg2) !important; }
+html.sx .now .day-number, html.sx .now .day-number * { color: var(--acc) !important; }
+html.sx :is(.event, .eventMine), html.sx :is(.event, .eventMine) * { font-family: var(--serif) !important; color: var(--fg) !important; font-size: 15px !important; }
+html.sx :is(.day-item, .week_tbody_td) { padding: 8px 12px 16px 0 !important; color: var(--fg2) !important; overflow-wrap: anywhere !important; min-width: 0 !important; }
+
+/* Study programme */
+html.sx :is(.module-header, .group-header) { color: var(--fg) !important; font-weight: 500 !important; padding: 24px 0 8px !important; }
+html.sx .pr__code { color: var(--fg3) !important; }
+
+/* Form fields */
+html.sx .mat-mdc-form-field { margin-bottom: 8px; }
+html.sx :is(.mat-mdc-floating-label, .mdc-floating-label, .mat-mdc-floating-label *) { color: var(--fg3) !important; font-size: 14px !important; }
+html.sx :is(.mat-mdc-select-value, .mat-mdc-input-element, .mat-mdc-select-value *) { color: var(--fg) !important; }
+html.sx :is(.mdc-text-field, .mat-mdc-form-field-flex) { padding-left: 0 !important; }
+
+/* Overlays keep the page colour so they stay readable */
+html.sx :is(.mat-mdc-dialog-surface, .mat-mdc-select-panel, .mat-mdc-menu-panel, .mat-datepicker-content, .mat-mdc-autocomplete-panel) { background-color: var(--bg) !important; }
+html.sx .cdk-overlay-backdrop.cdk-overlay-backdrop-showing { background-color: rgba(14, 15, 16, .82) !important; }
+html.sx .mat-mdc-dialog-title::before { display: none !important; }
+html.sx :is(.mat-mdc-option, .mat-mdc-menu-item) { color: var(--fg2) !important; transition: color 150ms linear !important; }
+html.sx :is(.mat-mdc-option, .mat-mdc-menu-item):is(:hover, .mdc-list-item--selected) { color: var(--fg) !important; }
+html.sx .mat-mdc-tooltip-surface, html.sx .mdc-tooltip__surface { background-color: var(--fg) !important; color: var(--bg) !important; }
+
+/* Footer */
+html.sx footer { position: static !important; }
+html.sx .footer-text { color: var(--fg3) !important; font-size: 13px !important; padding: 48px 24px !important; }
+
+/* Scrollbars */
+html.sx ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.sx ::-webkit-scrollbar-thumb { background-color: var(--fg3) !important; border: 3px solid var(--bg) !important; border-radius: 999px !important; }
+
+/* ---------- Colour & shape ----------
+   Three muted earth tones, each tied to one main section and reused with the
+   same meaning elsewhere. Tints are mixed into the box colour; no gradients. */
+
+/* Main boxes: each carries its own colour in --c */
+html.sx .dashboard-item-wrapper[href="/learningCard"] { --c: var(--acc); }
+html.sx .dashboard-item-wrapper[href="/tables"]       { --c: var(--tt); }
+html.sx .dashboard-item-wrapper[href="/tasks-books"]  { --c: var(--clay); }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .dashboard-item {
+  border-radius: var(--r-lg) !important;
+  background-color: color-mix(in srgb, var(--c) 7%, var(--box)) !important;
+  border-color: color-mix(in srgb, var(--c) 22%, var(--line)) !important;
+}
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):is(:hover, :focus-visible) .dashboard-item {
+  background-color: color-mix(in srgb, var(--c) 11%, var(--box)) !important;
+  border-color: var(--c) !important;
+}
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .title { border-bottom-color: color-mix(in srgb, var(--c) 35%, var(--line)) !important; }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .sx-data .sx-val:first-child { color: var(--c) !important; }
+html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .sx-data .sx-cap { color: color-mix(in srgb, var(--c) 55%, var(--fg3)) !important; }
+
+/* Small boxes: rounded; on hover each takes one of the three tones, in turn */
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .dashboard-item { border-radius: var(--r) !important; }
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):nth-child(3n+1) { --c: var(--sage); }
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):nth-child(3n+2) { --c: var(--acc); }
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):nth-child(3n)   { --c: var(--clay); }
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):is(:hover, :focus-visible) .dashboard-item {
+  background-color: color-mix(in srgb, var(--c) 9%, var(--box)) !important;
+  border-color: color-mix(in srgb, var(--c) 60%, var(--line)) !important;
+}
+html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]):is(:hover, :focus-visible) .title { color: var(--c) !important; }
+
+/* Inner-page boxes and overlays */
+html.sx :is(.mat-elevation-z8, .personalDataList .card, .mat-expansion-panel, .ini-block,
+            student-tables-component .mat-mdc-card, .calendar, .program-wrapper, .semester-wrapper, .template_panel, .page-messages) {
+  border-radius: var(--r-lg) !important; overflow: hidden;
+}
+html.sx .mat-expansion-panel { border-radius: var(--r) !important; }
+html.sx :is(.mat-mdc-dialog-surface, .mat-mdc-select-panel, .mat-mdc-menu-panel, .mat-datepicker-content) {
+  border-radius: var(--r) !important; border: 1px solid var(--line) !important; background-color: var(--box) !important;
+}
+
+/* Grades: a three-step scale */
+html.sx .result-color:is([data-grade="A"], [data-grade="B"]) { color: var(--sage) !important; }
+html.sx .result-color:is([data-grade="C"], [data-grade="D"]) { color: var(--fg2) !important; }
