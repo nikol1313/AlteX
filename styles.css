@@ -1013,3 +1013,438 @@ html.sx .sx-est { display: flex !important; flex-direction: column !important; }
 html.sx .sx-est-row { display: grid !important; grid-template-columns: minmax(180px, 42%) minmax(0, 1fr) !important; align-items: start !important; column-gap: 20px !important; height: auto !important; padding: 11px 0 !important; border-bottom: 1px solid var(--line) !important; }
 html.sx .sx-est-row:last-child { border-bottom: 0 !important; }
 html.sx .sx-est-name { font-size: 15px !important; line-height: 1.45 !important; color: var(--fg2) !important; overflow-wrap: break-word !important; }
+html.sx .sx-est-val { font-size: 15px !important; line-height: 1.45 !important; color: var(--fg) !important; overflow-wrap: break-word !important; text-align: right !important; }
+html.sx .sx-est-row.sx-num .sx-est-val { font-family: var(--serif) !important; font-size: 19px !important; line-height: 1.25 !important; }
+html.sx .sx-est-row.sx-est-empty .sx-est-val { color: var(--fg3) !important; }
+html.sx .sx-est-row.sx-text .sx-est-val { text-align: left !important; color: var(--fg2) !important; }
+html.sx .sx-est-row.sx-denied .sx-est-val { text-align: left !important; color: color-mix(in srgb, var(--clay) 85%, var(--fg2)) !important; }
+html.sx .sx-est-row.sx-total { margin-top: 8px !important; padding: 14px 16px !important; border: 0 !important; border-radius: 12px !important; align-items: center !important; background-color: color-mix(in srgb, var(--acc) 12%, var(--box)) !important; }
+html.sx .sx-est-row.sx-total .sx-est-name { color: var(--fg) !important; font-weight: 500 !important; }
+html.sx .sx-est-row.sx-total .sx-est-val { font-family: var(--serif) !important; font-size: 26px !important; color: var(--acc) !important; }
+html.sx .sx-est-row.sx-grade { padding: 14px 16px !important; border: 0 !important; align-items: center !important; }
+html.sx .sx-est-row.sx-grade .sx-est-val { justify-self: end !important; display: inline-grid !important; place-items: center !important; min-width: 40px !important; height: 40px !important; padding: 0 8px !important; border-radius: 12px !important; font-family: var(--sans) !important; font-size: 18px !important; font-weight: 500 !important; background-color: color-mix(in srgb, var(--g, var(--fg3)) 18%, var(--box)) !important; color: var(--g, var(--fg)) !important; }
+@media (max-width: 480px) {
+  html.sx .sx-est-row { grid-template-columns: minmax(0, 1fr) !important; row-gap: 4px !important; }
+  html.sx .sx-est-row :is(.sx-est-val) { text-align: left !important; }
+}
+html.sx .sx-est-row:is([data-grade="A"], [data-grade="B"]) { --g: var(--sage); }
+html.sx .sx-est-row:is([data-grade="C"], [data-grade="D"]) { --g: var(--fg2); }
+html.sx .sx-est-row:is([data-grade="E"], [data-grade="FX"], [data-grade="F"]) { --g: var(--clay); }
+
+/* Learning card on phones: the site's single-cell .responsive-row, laid out like the desktop row */
+html.sx.sx .semester-child mat-row:has(> .responsive-row) { display: block !important; padding: 16px 0 !important; border-bottom: 1px solid var(--line) !important; }
+html.sx.sx .semester-child mat-cell.responsive-row {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 6px; padding: 0 !important; width: 100% !important;
+  grid-template-areas: "name grade" "lect grade" "score credit";
+}
+html.sx.sx .semester-child .responsive-row .subj-name { grid-area: name; padding: 0 !important; font-family: var(--serif) !important; font-size: 18px !important; color: var(--fg) !important; text-align: left !important; }
+html.sx.sx .semester-child .responsive-row .icons-row { display: contents !important; }
+html.sx.sx .semester-child .responsive-row .icons-row > div { padding: 0 !important; }
+html.sx.sx .semester-child .sx-m-lect { grid-area: lect; display: flex; align-items: center; gap: 4px; font-size: 14px !important; color: var(--fg2) !important; }
+html.sx.sx .semester-child .sx-m-lect * { font-size: inherit !important; color: inherit !important; }
+html.sx.sx .semester-child .sx-m-credit { grid-area: credit; align-self: start; font-size: 13px !important; color: var(--fg3) !important; white-space: nowrap; }
+html.sx.sx .semester-child .sx-m-credit::after { content: "\00a0კრედიტი"; }
+html.sx.sx .semester-child .sx-m-score {
+  grid-area: score; display: grid !important; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 4px; row-gap: 6px;
+  font-family: var(--serif) !important; font-size: 20px !important; color: var(--fg) !important; white-space: nowrap;
+}
+html.sx.sx .semester-child .sx-m-score::after { content: "/100"; font-family: var(--sans); font-size: 12px; color: var(--fg3); }
+html.sx.sx .semester-child .sx-m-grade { grid-area: grade; align-self: center; }
+html.sx.sx .semester-child .sx-m-grade .result-color {
+  display: inline-grid !important; place-items: center; min-width: 40px; height: 40px !important; padding: 0 8px !important;
+  border-radius: 12px !important; font-family: var(--sans) !important; font-size: 18px !important; font-weight: 500 !important;
+  background-color: color-mix(in srgb, var(--g, var(--fg3)) 18%, var(--box)) !important; color: var(--g, var(--fg2)) !important;
+}
+
+/* Learning card: a subject's inline details (click the subject). The site fixes each line at
+   30px with two 110px columns, so wrapped Georgian spilled over the next lines. Rows are tagged
+   with the breakdown-dialog classes (.sx-est-row …) and laid out the same way here. */
+html.sx.sx .semester-child .mat-column-expandedDetail { width: 100% !important; max-width: none !important; flex: 1 1 100% !important; }
+html.sx.sx .semester-child .result-detail-wrapper {
+  display: flex !important; flex-direction: column !important; width: 100% !important; height: auto !important; box-sizing: border-box;
+  margin: 2px 0 16px !important; padding: 10px 22px !important; border-radius: 14px !important; background-color: var(--bg) !important;
+}
+html.sx.sx .semester-child .result-detail { width: auto !important; height: auto !important; min-height: 0 !important; margin: 0 !important; }
+html.sx.sx .semester-child :is(.result-detail-name, .result-detail-result) { width: auto !important; height: auto !important; min-width: 0 !important; padding: 0 !important; margin: 0 !important; }
+html.sx.sx .semester-child .result-detail-result * { font-size: inherit !important; color: inherit !important; }
+html.sx.sx .semester-child .result-detail.sx-est-empty .result-detail-result::after { content: "—"; }
+
+/* Inline details: the site's own grade chip carries the colour; the cell around it stays plain */
+html.sx.sx .semester-child .result-detail.sx-grade .result-detail-result {
+  display: block !important; justify-self: end !important; min-width: 0 !important; height: auto !important; padding: 0 !important; background-color: transparent !important;
+}
+
+/* ---------- Narrow windows ---------- */
+@media (max-width: 1000px) {
+  html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) { flex-basis: calc((100% - 16px) / 2 - 0.5px) !important; }
+}
+@media (max-width: 860px) {
+  html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) { flex-basis: 100% !important; margin: 0 !important; }
+  html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"])[href="/tasks-books"] { margin-bottom: 32px !important; }
+  html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .dashboard-item { min-height: 0; }
+  html.sx .listMenu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.sx .all-page-container { padding-top: 56px !important; }
+}
+@media (max-width: 520px) {
+  html.sx { --pad: 16px; }
+  html.sx .dashboard-item-wrapper:not([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) { flex-basis: 100% !important; }
+  html.sx .dashboard-item-wrapper:is([href="/learningCard"], [href="/tables"], [href="/tasks-books"], [href="/finances"]) .title, html.sx :is(.commandsh3, h1) { font-size: 40px !important; }
+}
+
+
+/* ---------- Dashboard: four answers (next lecture, nearest deadline, next payment, GPA) ---------- */
+html.sx .dashboard-item-wrapper[href="/finances"] { --c: var(--fg2); }
+html.sx.sx .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/finances"], [href="/learningCard"]) {
+  flex: 0 0 calc((100% - 16px) / 2 - 0.5px) !important; margin: 0 !important;
+}
+html.sx.sx .dashboard-item-wrapper[href="/tables"] { order: -4; }
+html.sx.sx .dashboard-item-wrapper[href="/tasks-books"] { order: -3; }
+html.sx.sx .dashboard-item-wrapper[href="/finances"] { order: -2; }
+html.sx.sx .dashboard-item-wrapper[href="/learningCard"] { order: -1; }
+html.sx.sx .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/finances"], [href="/learningCard"]) .dashboard-item { min-height: 260px; padding: 28px 32px !important; }
+html.sx.sx .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/finances"], [href="/learningCard"]) .title {
+  font-size: 15px !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.4 !important;
+  color: var(--fg2) !important; padding-bottom: 16px !important;
+}
+html.sx.sx .sx-data { padding-top: 20px; }
+html.sx.sx .sx-data .sx-val:first-child { font-size: 40px !important; line-height: 1.15 !important; letter-spacing: -0.02em; margin-bottom: 12px; }
+html.sx.sx .sx-data .sx-cap { padding-top: 20px; }
+@media (max-width: 860px) {
+  html.sx.sx .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/finances"], [href="/learningCard"]) { flex-basis: 100% !important; margin: 0 !important; }
+  html.sx.sx .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/finances"], [href="/learningCard"]) .dashboard-item { min-height: 0; }
+  html.sx.sx .sx-data .sx-val:first-child { font-size: 32px !important; }
+}
+
+/* ---------- Learning card: running courses, points needed ---------- */
+html.sx.sx.sx .semester-child mat-row[data-sx-running] .result-color { font-size: 0 !important; color: var(--fg3) !important; background-color: transparent !important; border: 1px dashed var(--line) !important; }
+html.sx.sx.sx .semester-child mat-row[data-sx-running] .result-color::after { content: "—"; font-size: 18px; color: var(--fg3); }
+html.sx .sx-need {
+  margin-top: 12px; padding: 12px 16px; border-radius: 12px !important; font-size: 14px !important; line-height: 1.5 !important;
+  background-color: color-mix(in srgb, var(--clay) 12%, var(--box)) !important; color: var(--clay) !important;
+}
+html.sx .sx-need.sx-passed { background-color: color-mix(in srgb, var(--sage) 12%, var(--box)) !important; color: var(--sage) !important; }
+html.sx .sx-est > .sx-need { grid-column: 1 / -1; }
+
+/* ---------- Finances: one summary card, then the schedule ---------- */
+html.sx .page-finances { display: flex !important; flex-direction: column; gap: 16px; }
+html.sx .page-finances > mat-form-field { width: 220px !important; align-self: flex-start; margin: 0 !important; }
+html.sx .page-finances > mat-form-field .mat-mdc-form-field-subscript-wrapper { display: none !important; }
+html.sx .page-finances:has(> .sx-fin) .balance-wrapper { display: none !important; } /* shown inside the card */
+html.sx .sx-fin {
+  padding: 28px 32px; border-radius: var(--r-lg) !important; box-sizing: border-box;
+  background-color: color-mix(in srgb, var(--sage) 7%, var(--box)) !important;
+  border: 1px solid color-mix(in srgb, var(--sage) 22%, var(--line)) !important;
+}
+html.sx .sx-fin-head { display: flex; flex-direction: column; gap: 6px; }
+html.sx .sx-fin-cap { font-size: 13px !important; color: var(--fg3) !important; }
+html.sx .sx-fin-paid { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+html.sx .sx-fin-num { font-family: var(--serif) !important; font-size: 44px !important; line-height: 1.1 !important; color: var(--sage) !important; }
+html.sx .sx-fin-of { font-family: var(--serif) !important; font-size: 22px !important; color: var(--fg2) !important; }
+html.sx .sx-fin-bar { height: 8px; margin: 18px 0 24px; border-radius: 999px !important; overflow: hidden; background-color: var(--line) !important; }
+html.sx .sx-fin-bar > i { display: block; height: 100%; border-radius: 999px !important; background-color: var(--sage) !important; transition: width 600ms var(--ease, ease) !important; }
+html.sx .sx-fin-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px 24px; }
+html.sx .sx-fin-fact { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+html.sx .sx-fin-val { font-family: var(--serif) !important; font-size: 21px !important; line-height: 1.3 !important; color: var(--fg) !important; }
+html.sx .sx-fin-sub { font-size: 13px !important; color: var(--fg2) !important; }
+html.sx .sx-fin-fact.sx-late :is(.sx-fin-val, .sx-fin-sub) { color: var(--clay) !important; }
+/* Schedule rows: label over amount, three aligned columns; the site's raw numbers are replaced by data-sx-v */
+html.sx .page-finances .wrapper-menu { display: grid !important; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 4px 16px; width: 100%; }
+html.sx .page-finances .wrapper-row { display: contents !important; }
+html.sx .page-finances .wrapper-row > div { text-align: left !important; padding: 0 !important; width: auto !important; min-width: 0; }
+html.sx .page-finances .wrapper-row:first-child > div { font-size: 13px !important; color: var(--fg3) !important; }
+html.sx .page-finances .wrapper-row:first-child > div:first-child { grid-row: span 2; font-size: 16px !important; color: var(--fg) !important; }
+html.sx .page-finances .wrapper-row:first-child > div:first-child span:nth-of-type(2) { font-size: 13px !important; color: var(--fg2) !important; }
+html.sx .page-finances .wrapper-row:last-child > div:first-child { display: none !important; }
+/* hide the site's own number (its inner span keeps a forced font size, so font-size: 0 on the cell is not enough) */
+html.sx.sx .page-finances .wrapper-row > div[data-sx-v] > * { display: none !important; }
+html.sx .page-finances .wrapper-row > div[data-sx-v] { font-size: 0 !important; }
+html.sx .page-finances .wrapper-row > div[data-sx-v]::after { content: attr(data-sx-v); font-family: var(--serif); font-size: 18px; color: var(--fg); }
+html.sx .page-finances .wrapper-row > div[data-sx-v].sx-fin-due::after { color: var(--clay); }
+
+/* ---------- Applications calendar: week strip + event list ---------- */
+html.sx hr-calendar-component .calendar table, html.sx hr-calendar-component .calendar :is(thead, tbody) { display: block !important; width: 100% !important; }
+html.sx hr-calendar-component .calendar tr.week_thead { display: grid !important; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 20px; }
+html.sx hr-calendar-component .calendar th.hours_th { display: none !important; }
+/* the site fixes the header cells at ~15px wide and 80px tall: free them, or the names stack one letter per line */
+html.sx hr-calendar-component .calendar :is(thead, tr.week_thead) { height: auto !important; }
+html.sx hr-calendar-component .calendar th.headInfo { width: auto !important; max-width: none !important; height: auto !important; box-sizing: border-box; }
+html.sx hr-calendar-component .calendar th.headInfo :is(.day-name, .day-number, .day-number *) { width: auto !important; height: auto !important; }
+html.sx hr-calendar-component .calendar th.headInfo { display: block !important; padding: 10px 4px !important; text-align: center !important; border-radius: 12px !important; min-width: 0; }
+html.sx hr-calendar-component .calendar th.headInfo * { text-align: center !important; }
+html.sx hr-calendar-component .calendar th.headInfo .day-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.sx hr-calendar-component .calendar th.headInfo.now { background-color: color-mix(in srgb, var(--sage) 12%, var(--box)) !important; }
+html.sx hr-calendar-component .calendar tr.week_tbody {
+  display: grid !important; grid-template-columns: 64px minmax(0, 1fr); align-items: start; gap: 16px;
+  height: auto !important; padding: 14px 0 !important; border-top: 1px solid var(--line) !important;
+}
+html.sx hr-calendar-component .calendar tr.week_tbody > td { height: auto !important; width: auto !important; padding: 0 !important; }
+html.sx hr-calendar-component .calendar tr.week_tbody > td:first-child {
+  white-space: nowrap; overflow-wrap: normal !important; word-break: normal !important;
+  font-family: var(--serif) !important; font-size: 18px !important; color: var(--fg) !important; padding-top: 2px !important;
+}
+html.sx hr-calendar-component .calendar td.week_tbody_td:not([data-sx-day]) { display: none !important; }
+html.sx hr-calendar-component .calendar td.week_tbody_td[data-sx-day] { display: block !important; grid-column: 2; min-width: 0; }
+html.sx hr-calendar-component .calendar td.week_tbody_td[data-sx-day]::before { content: attr(data-sx-day); display: block; margin-bottom: 6px; font-size: 13px; color: var(--fg3); }
+html.sx hr-calendar-component .calendar td.week_tbody_td.sx-cal-today::before { color: var(--sage); }
+html.sx hr-calendar-component .calendar td.week_tbody_td :is(div, .event) { width: auto !important; height: auto !important; min-height: 0 !important; max-width: none !important; position: static !important; }
+html.sx hr-calendar-component .calendar .event { padding: 10px 14px !important; cursor: pointer; }
+html.sx hr-calendar-component .calendar .event, html.sx hr-calendar-component .calendar .event * { overflow-wrap: break-word !important; word-break: normal !important; line-height: 1.45 !important; }
+
+/* ---------- Timetable: skeleton while the week loads ---------- */
+@keyframes sx-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+html.sx.sx-tt-loading .weeklist > .sx-empty { display: none !important; }
+html.sx.sx-tt-loading .weeklist::before, html.sx.sx-tt-loading .weeklist::after, html.sx .sx-tt-skel-day {
+  content: ""; display: block; border-radius: 10px !important;
+  background: linear-gradient(90deg, var(--line) 25%, var(--box-hi) 50%, var(--line) 75%) 0 0 / 200% 100% !important;
+  animation: sx-shimmer 1.4s linear infinite !important;
+}
+html.sx.sx-tt-loading .weeklist::before { height: 22px; width: 45%; margin: 4px 0 12px; }
+html.sx.sx-tt-loading .weeklist::after { height: 44px; width: 85%; }
+html.sx .sx-tt-skel { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+html.sx .sx-tt-skel-day { height: 320px; border-radius: 20px !important; opacity: .55; }
+@media (prefers-reduced-motion: reduce) {
+  html.sx.sx-tt-loading .weeklist::before, html.sx.sx-tt-loading .weeklist::after, html.sx .sx-tt-skel-day { animation: none !important; }
+}
+
+/* ---------- Academic registration ---------- */
+/* Student summary: one card — photo, name, facts as labelled tiles */
+html.sx registration-routes-component > .width { display: flex !important; flex-direction: column; gap: 20px; }
+html.sx registration-routes-component > .width > div:first-child mat-form-field { width: min(100%, 420px) !important; margin: 0 !important; }
+html.sx registration-routes-component > .width > div:first-child .mat-mdc-form-field-subscript-wrapper { display: none !important; }
+html.sx.sx registration-routes-component .info-Container {
+  display: block !important; padding: 28px 32px !important; border-radius: var(--r-lg) !important; box-sizing: border-box;
+  background-color: color-mix(in srgb, var(--acc) 7%, var(--box)) !important;
+  border: 1px solid color-mix(in srgb, var(--acc) 24%, var(--line)) !important;
+}
+html.sx registration-routes-component .info-Container :is(mat-card-header, mat-card-content) { padding: 0 !important; }
+html.sx.sx registration-routes-component .info-Container .mat-mdc-card-header-text { width: 100% !important; margin: 0 !important; }
+html.sx.sx registration-routes-component .info-Container mat-card-title {
+  margin: 0 0 20px !important; padding: 0 0 18px !important; display: block !important; font-size: 26px !important; font-weight: 500 !important; letter-spacing: -0.015em !important;
+  color: var(--fg) !important; border-bottom: 1px solid color-mix(in srgb, var(--acc) 30%, var(--line)) !important;
+}
+html.sx registration-routes-component .info { display: grid !important; grid-template-columns: 112px minmax(0, 1fr); gap: 28px; align-items: start; }
+html.sx registration-routes-component .student-avatar { width: 112px !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+html.sx.sx registration-routes-component .student-avatar img {
+  display: block; width: 112px !important; height: 140px !important; object-fit: cover; border-radius: 14px !important;
+  border: 1px solid color-mix(in srgb, var(--acc) 40%, var(--line)) !important;
+}
+html.sx registration-routes-component .student-info-card { width: auto !important; margin: 0 !important; padding: 0 !important; min-width: 0; }
+html.sx registration-routes-component .student-info-card .myDivider { display: none !important; }
+html.sx.sx registration-routes-component .student-info-card mat-list { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; width: 100% !important; max-width: none !important; padding: 0 !important; }
+html.sx.sx registration-routes-component .student-info-card mat-list-item {
+  display: flex !important; flex-direction: column; justify-content: center; gap: 2px; width: auto !important; max-width: none !important; min-width: 0;
+  height: auto !important; min-height: 0 !important; padding: 12px 14px !important; border-radius: 12px !important;
+  background-color: var(--bg) !important; border: 1px solid var(--line) !important;
+}
+/* content.js splits "label: value" into data-sx-k / data-sx-v; the site's own line is hidden */
+html.sx.sx registration-routes-component .student-info-card mat-list-item[data-sx-k] > * { display: none !important; }
+html.sx.sx registration-routes-component .student-info-card mat-list-item[data-sx-k]::before { content: attr(data-sx-k) !important; display: block !important; position: static !important; opacity: 1 !important; font-size: 12px; line-height: 1.4; color: var(--fg3); }
+html.sx.sx registration-routes-component .student-info-card mat-list-item[data-sx-k]::after { content: attr(data-sx-v) !important; display: block !important; position: static !important; opacity: 1 !important; font-family: var(--serif); font-size: 17px; line-height: 1.35; color: var(--fg); overflow-wrap: anywhere; }
+/* the facts that matter for registration get a tone: semester, GPA, chosen credits */
+html.sx.sx registration-routes-component .student-info-card mat-list-item[data-sx-fact="semester"] { background-color: color-mix(in srgb, var(--sage) 12%, var(--bg)) !important; border-color: color-mix(in srgb, var(--sage) 35%, var(--line)) !important; }
+html.sx.sx registration-routes-component .student-info-card mat-list-item[data-sx-fact="gpa"] { background-color: color-mix(in srgb, var(--acc) 12%, var(--bg)) !important; border-color: color-mix(in srgb, var(--acc) 35%, var(--line)) !important; }
+html.sx.sx registration-routes-component .student-info-card mat-list-item[data-sx-fact="credits"] { background-color: color-mix(in srgb, var(--clay) 12%, var(--bg)) !important; border-color: color-mix(in srgb, var(--clay) 35%, var(--line)) !important; }
+html.sx.sx registration-routes-component .student-info-card mat-list-item[data-sx-fact]::after { font-size: 24px; }
+html.sx.sx registration-routes-component mat-list-item[data-sx-fact="semester"]::after { color: var(--sage); }
+html.sx.sx registration-routes-component mat-list-item[data-sx-fact="gpa"]::after { color: var(--acc); }
+html.sx.sx registration-routes-component mat-list-item[data-sx-fact="credits"]::after { color: var(--clay); }
+
+/* Section tabs: one row of pills, active one filled */
+html.sx.sx registration-routes-component .academic-menu {
+  display: flex !important; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px !important; padding: 6px !important; width: auto !important;
+  background-color: var(--box) !important; border: 1px solid var(--line) !important; border-radius: 999px !important;
+}
+html.sx.sx registration-routes-component .academic-menu-item {
+  flex: 1 1 auto !important; width: auto !important; margin: 0 !important; padding: 10px 16px !important; border-radius: 999px !important;
+  text-align: center !important; white-space: nowrap; font-size: 15px !important; color: var(--fg2) !important; cursor: pointer;
+  transition: background-color 150ms linear, color 150ms linear !important;
+}
+html.sx.sx registration-routes-component .academic-menu-item * { font-size: inherit !important; color: inherit !important; }
+html.sx.sx registration-routes-component .academic-menu-item:is(:hover, :focus-visible) { background-color: var(--box-hi) !important; color: var(--fg) !important; }
+html.sx.sx registration-routes-component .academic-menu-item.active { background-color: color-mix(in srgb, var(--acc) 18%, var(--box)) !important; color: var(--acc) !important; }
+
+/* Programme tree: module band → semester group → course rows, all on one column grid */
+html.sx.sx registration-routes-component .program-wrapper { padding: 12px 16px 24px !important; overflow-x: auto !important; }
+html.sx.sx registration-routes-component .program-item { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+html.sx.sx registration-routes-component .program-header {
+  display: grid !important; grid-template-columns: 40px 64px minmax(200px, 1fr) 96px minmax(90px, 160px) 72px; align-items: center; column-gap: 12px;
+  width: 100% !important; min-width: 640px; min-height: 0 !important; height: auto !important; margin: 0 !important; padding: 12px 14px !important; box-sizing: border-box;
+}
+html.sx.sx registration-routes-component .program-header > * { width: auto !important; min-width: 0 !important; max-width: none !important; margin: 0 !important; padding: 0 !important; flex: none !important; }
+/* every row type has a different number of cells: pin each cell to its column */
+html.sx.sx registration-routes-component .program-header > .program-panel { grid-column: 1; }
+html.sx.sx registration-routes-component .program-header > .num { grid-column: 2; }
+html.sx.sx registration-routes-component .program-header > .book-title { grid-column: 3; }
+html.sx.sx registration-routes-component .program-header > .ects { grid-column: 4; }
+html.sx.sx registration-routes-component .program-header > :is(.conditions, .conditions-content) { grid-column: 5; }
+html.sx.sx registration-routes-component .program-header > :is(.actions, .ects ~ .ects) { grid-column: 6; }
+html.sx.sx registration-routes-component .program-header-item { text-align: left !important; justify-content: flex-start !important; font-size: 15px !important; line-height: 1.4 !important; }
+html.sx.sx registration-routes-component .program-header-item * { text-align: inherit !important; font-size: inherit !important; line-height: inherit !important; }
+html.sx.sx registration-routes-component .program-header-item:is(.ects, .actions) { text-align: center !important; justify-content: center !important; }
+html.sx.sx registration-routes-component .program-header-item.actions { justify-self: end; }
+/* column titles */
+html.sx.sx registration-routes-component .program-header-wrapper .program-header { padding-block: 10px !important; border-bottom: 1px solid var(--line) !important; }
+html.sx.sx registration-routes-component .program-header-wrapper .program-header-item { font-size: 12px !important; color: var(--fg3) !important; }
+/* module (A, B …): ochre band */
+html.sx.sx registration-routes-component .program-module-item {
+  margin-top: 14px !important; padding-block: 16px !important; border-radius: 14px !important; cursor: pointer;
+  background-color: color-mix(in srgb, var(--acc) 13%, var(--box)) !important; border: 1px solid color-mix(in srgb, var(--acc) 34%, var(--line)) !important;
+}
+html.sx.sx registration-routes-component .program-module-item .book-title { font-size: 18px !important; font-weight: 500 !important; color: var(--fg) !important; }
+html.sx.sx registration-routes-component .program-module-item :is(.num, .num *) { color: var(--acc) !important; font-weight: 500 !important; }
+/* semester group (A-1 …): sage sub-band */
+html.sx.sx registration-routes-component .program-group-item {
+  margin-top: 12px !important; border-radius: 12px !important; cursor: pointer;
+  background-color: color-mix(in srgb, var(--sage) 11%, var(--box)) !important; border: 1px solid color-mix(in srgb, var(--sage) 28%, var(--line)) !important;
+}
+html.sx.sx registration-routes-component .program-group-item .book-title { font-size: 16px !important; font-weight: 500 !important; color: var(--fg) !important; }
+html.sx.sx registration-routes-component .program-group-item :is(.num, .num *) { color: var(--sage) !important; }
+html.sx.sx registration-routes-component :is(.program-module-item, .program-group-item) .num br { display: none; }
+/* credit counters as chips */
+html.sx.sx registration-routes-component :is(.program-module-item, .program-group-item) .ects > * {
+  display: inline-block; padding: 3px 12px !important; border-radius: 999px !important; white-space: nowrap; background-color: var(--bg) !important;
+}
+html.sx.sx registration-routes-component :is(.program-module-item, .program-group-item) .ects :is(b, span) { font-family: var(--serif) !important; font-size: 15px !important; font-weight: 400 !important; color: var(--fg) !important; }
+/* course rows */
+html.sx.sx registration-routes-component .program-book-wrapper .program-header { border-bottom: 1px solid var(--line) !important; transition: background-color 150ms linear !important; border-radius: 10px !important; }
+html.sx.sx registration-routes-component .program-book-wrapper .program-header:hover { background-color: var(--box-hi) !important; }
+html.sx.sx registration-routes-component .program-book-wrapper .num { color: var(--fg3) !important; font-size: 13px !important; }
+html.sx.sx registration-routes-component .program-book-wrapper .book-title { font-family: var(--serif) !important; font-size: 17px !important; color: var(--fg) !important; }
+html.sx.sx registration-routes-component .program-book-wrapper .book-title * { font-family: inherit !important; }
+html.sx.sx registration-routes-component .program-book-wrapper .ects { font-family: var(--serif) !important; color: var(--fg2) !important; white-space: nowrap; }
+html.sx.sx registration-routes-component .program-book-wrapper .ects * { font-family: inherit !important; }
+html.sx.sx registration-routes-component .program-book-wrapper .conditions { font-size: 13px !important; color: var(--fg3) !important; overflow-wrap: anywhere; }
+/* status mark: passed (✓) sage, chosen (👍) ochre, open = empty ring */
+html.sx.sx registration-routes-component .program-panel { display: grid !important; place-items: center; }
+html.sx.sx registration-routes-component .program-book-wrapper .program-panel button {
+  display: grid !important; place-items: center; width: 28px !important; height: 28px !important; min-width: 0 !important; padding: 0 !important;
+  border-radius: 999px !important; border: 1px dashed var(--line) !important;
+}
+html.sx.sx registration-routes-component .program-book-wrapper .program-panel mat-icon { width: 18px !important; height: 18px !important; font-size: 18px !important; line-height: 18px !important; }
+html.sx.sx registration-routes-component [data-sx-st="done"] .program-panel button { border: 0 !important; background-color: color-mix(in srgb, var(--sage) 22%, var(--box)) !important; }
+html.sx.sx registration-routes-component [data-sx-st="done"] .program-panel mat-icon { color: var(--sage) !important; }
+html.sx.sx registration-routes-component [data-sx-st="chosen"] .program-panel button { border: 0 !important; background-color: color-mix(in srgb, var(--acc) 22%, var(--box)) !important; }
+html.sx.sx registration-routes-component [data-sx-st="chosen"] .program-panel mat-icon { color: var(--acc) !important; }
+html.sx.sx registration-routes-component [data-sx-st="chosen"] .program-header { background-color: color-mix(in srgb, var(--acc) 7%, var(--box)) !important; }
+html.sx.sx registration-routes-component [data-sx-st="done"] .book-title { color: var(--fg2) !important; }
+/* totals under the tree: two tiles */
+html.sx.sx registration-routes-component .program-wrapper > div { display: flex; flex-direction: column; }
+html.sx.sx registration-routes-component .program-wrapper div:has(> h3) {
+  margin: 20px 0 0 !important; padding: 16px 20px !important; border-radius: 12px !important; text-align: left !important;
+  background-color: var(--bg) !important; border: 1px solid var(--line) !important;
+}
+html.sx.sx registration-routes-component .program-wrapper div:has(> h3) + div:has(> h3) { margin-top: 10px !important; }
+/* <h3><span>label</span> number</h3>: the number is the h3's own text */
+html.sx.sx registration-routes-component .program-wrapper h3 {
+  display: flex !important; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 !important; text-align: left !important;
+  font-family: var(--serif) !important; font-size: 26px !important; line-height: 1.2 !important; color: var(--acc) !important;
+}
+html.sx.sx registration-routes-component .program-wrapper h3 > span { font-family: var(--sans) !important; font-size: 14px !important; line-height: 1.4 !important; color: var(--fg2) !important; }
+@media (max-width: 700px) {
+  html.sx registration-routes-component .info { grid-template-columns: minmax(0, 1fr); }
+  html.sx.sx registration-routes-component .academic-menu { border-radius: 18px !important; }
+}
+
+
+/* ================= Midnight Lavender ================= */
+/* Charcoal foundation with purple sections: soft glow behind the page, gradient fills on the
+   active page and primary actions, soft shadows under boxes. Timetable colours are untouched. */
+
+html.sx.sx body {
+  background: radial-gradient(900px 480px at 88% -8%, rgba(147, 96, 227, .20), transparent 62%),
+              radial-gradient(700px 420px at -6% 22%, rgba(157, 110, 228, .09), transparent 60%), var(--bg) !important;
+  background-attachment: fixed !important;
+}
+html.sx ::selection { background-color: var(--pri) !important; color: #fff !important; }
+
+/* Header + nav: translucent, so the glow shows through */
+html.sx.sx user-menu-component { background-color: rgba(28, 30, 31, .78) !important; backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); }
+html.sx.sx .topMenuTo { background-color: transparent !important; }
+/* the bar may be wider than a reading column, so five sections and "More" always fit */
+html.sx.sx user-menu-component .topMenuTo .width { max-width: var(--wide) !important; }
+html.sx.sx .topMenuItems { gap: 6px !important; padding: 12px 0 !important; }
+html.sx.sx :is(.topMenuItem > a, .sx-more-btn) { padding: 10px 18px !important; }
+html.sx.sx :is(.topMenuItem > a.active, .sx-more.sx-active > .sx-more-btn) {
+  background-color: var(--pri) !important; background-image: var(--grad) !important; color: #fff !important;
+  box-shadow: 0 8px 22px -10px rgba(147, 96, 227, .85) !important;
+}
+html.sx.sx .topMenuItem > a .notify {
+  display: inline-block !important; padding: 1px 9px !important; border-radius: 999px !important;
+  background-color: rgba(147, 96, 227, .26) !important; color: #E3D7FB !important; font-size: 13px !important;
+}
+html.sx.sx .topMenuItem > a.active .notify { background-color: rgba(255, 255, 255, .24) !important; color: #fff !important; }
+html.sx.sx .topMenuItem > a .notify[data-sx-zero] { display: none !important; }
+html.sx.sx .sx-more-menu, html.sx.sx.sx .user-subMenu { box-shadow: 0 24px 48px -20px rgba(0, 0, 0, .8) !important; }
+html.sx.sx .sx-more-item.sx-active { background-color: rgba(147, 96, 227, .18) !important; }
+
+/* Boxes: soft shadow */
+html.sx :is(.mat-elevation-z8, .personalDataList .card, .mat-expansion-panel, .ini-block, .calendar, .program-wrapper,
+            .semester-wrapper, .template_panel, .page-messages, .sx-fin, .semesters-container, .info-Container) { box-shadow: var(--shadow) !important; }
+html.sx :is(.mat-elevation-z8, .mat-expansion-panel) :is(.mat-elevation-z8, .mat-expansion-panel),
+html.sx.sx student-tables-component .calendar, html.sx.sx ac-tables-component .mat-elevation-z8 { box-shadow: none !important; }
+html.sx :is(.mat-mdc-dialog-surface, .mat-mdc-select-panel, .mat-mdc-menu-panel, .mat-datepicker-content) { box-shadow: 0 28px 64px -24px rgba(0, 0, 0, .85) !important; }
+
+/* Buttons: tinted purple, solid on hover; the main action of a dialog is solid */
+html.sx.sx :is(.mat-mdc-raised-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button, .details-button, .ini-button, .create_new_journal):not(:disabled, .mat-mdc-button-disabled, .day-title) {
+  background-color: rgba(155, 110, 232, .16) !important; color: #D9CAFA !important; box-shadow: inset 0 0 0 1px rgba(155, 110, 232, .38) !important;
+}
+html.sx.sx :is(.mat-mdc-raised-button, .mat-mdc-unelevated-button, .mat-mdc-outlined-button, .details-button, .ini-button, .create_new_journal):not(:disabled, .mat-mdc-button-disabled, .day-title):is(:hover, :focus-visible) {
+  background-color: var(--btn) !important; background-image: var(--grad) !important; color: #fff !important; box-shadow: 0 8px 20px -10px rgba(147, 96, 227, .8) !important;
+}
+html.sx.sx alert-dialog .mat-mdc-dialog-actions .mat-mdc-button-base,
+html.sx.sx alert-dialog .mat-mdc-dialog-actions .mat-mdc-button-base:is(:hover, :focus-visible) {
+  background-color: var(--btn) !important; background-image: var(--grad) !important; color: #fff !important; box-shadow: 0 8px 20px -10px rgba(147, 96, 227, .8) !important;
+}
+html.sx.sx .sx-w-go { background-color: var(--btn) !important; background-image: var(--grad) !important; color: #fff !important; box-shadow: 0 14px 30px -12px rgba(147, 96, 227, .85) !important; }
+html.sx.sx .sx-w-go:hover { background-color: var(--btn) !important; filter: brightness(1.08); }
+html.sx .sx-w-off input { accent-color: var(--btn); }
+html.sx :is(a:focus-visible, button:focus-visible, summary:focus-visible) { outline: 2px solid var(--acc) !important; outline-offset: 3px; }
+
+/* Switches: the reset removes their fills, so give the track and handle a colour again */
+html.sx .mdc-switch__track { border-radius: 999px !important; overflow: hidden; }
+html.sx .mdc-switch__track::before { background-color: #4A4D55 !important; }
+html.sx .mdc-switch__track::after { background-color: var(--btn) !important; }
+html.sx :is(.mdc-switch__handle, .mdc-switch__shadow) { border-radius: 999px !important; }
+html.sx .mdc-switch__handle::before, html.sx .mdc-switch__handle::after { background-color: #F2EDEF !important; border-radius: 999px !important; }
+
+/* ---------- Main page: greeting, then three boxes ---------- */
+html.sx.sx.sx .dashboard-item-wrapper[href="/finances"] { display: none !important; }
+html.sx.sx:has(dashboard-component) .all-page-container { padding-top: 40px !important; }
+html.sx .sx-hello {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 40px; flex-wrap: wrap;
+  margin: 0 0 32px; animation: sx-rise 520ms var(--ease) both !important;
+}
+html.sx .sx-hello-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+html.sx .sx-hello-date { font-size: 15px !important; color: var(--acc) !important; }
+html.sx.sx .sx-hello-title { margin: 0 !important; font-size: clamp(36px, 4.6vw, 60px) !important; font-weight: 500 !important; line-height: 1.08 !important; letter-spacing: -0.035em !important; color: var(--fg) !important; }
+html.sx .sx-hello-line { margin: 6px 0 0; font-size: 18px !important; color: var(--fg2) !important; }
+html.sx .sx-hello-exam {
+  display: grid; grid-template-columns: auto; gap: 2px; padding: 16px 22px; border-radius: 18px !important; min-width: 240px; box-sizing: border-box;
+  background-color: var(--box) !important; border: 1px solid var(--line) !important; box-shadow: var(--shadow) !important;
+}
+html.sx .sx-hello-exam-cap { font-size: 13px !important; color: var(--fg2) !important; }
+html.sx .sx-hello-exam-val { font-size: 28px !important; font-weight: 500 !important; line-height: 1.2 !important; letter-spacing: -0.02em !important; color: var(--acc) !important; }
+html.sx .sx-hello-exam-sub { font-size: 13px !important; color: var(--fg3) !important; }
+
+html.sx.sx.sx dashboard-component .dashboard-item-container {
+  display: grid !important; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-auto-rows: minmax(220px, auto);
+  gap: 20px !important; padding: 0 !important;
+}
+html.sx.sx.sx dashboard-component .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/learningCard"]) {
+  margin: 0 !important; min-width: 0; animation: sx-rise 560ms var(--ease) both !important;
+}
+html.sx.sx.sx dashboard-component .dashboard-item-wrapper[href="/tables"] { grid-column: 1; grid-row: 1 / span 2; animation-delay: 60ms !important; }
+html.sx.sx.sx dashboard-component .dashboard-item-wrapper[href="/tasks-books"] { grid-column: 2; grid-row: 1; animation-delay: 140ms !important; }
+html.sx.sx.sx dashboard-component .dashboard-item-wrapper[href="/learningCard"] { grid-column: 2; grid-row: 2; animation-delay: 220ms !important; --c: var(--acc); }
+html.sx.sx.sx dashboard-component .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/learningCard"]) .dashboard-item {
+  position: relative !important; overflow: hidden; height: 100% !important; min-height: 0; padding: 32px 36px !important; border-radius: 24px !important;
+  box-shadow: var(--shadow) !important;
+  transition: transform 220ms var(--ease), border-color 180ms linear, box-shadow 220ms linear, background-color 180ms linear !important;
+}
+html.sx.sx.sx dashboard-component .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/learningCard"]):is(:hover, :focus-visible) .dashboard-item {
+  transform: translateY(-4px) !important; box-shadow: 0 28px 48px -24px rgba(0, 0, 0, .8) !important;
+}
+/* title row: section name left, arrow right */
+html.sx.sx.sx dashboard-component .dashboard-item-wrapper:is([href="/tables"], [href="/tasks-books"], [href="/learningCard"]) .title {
+  display: flex !important; align-items: center; justify-content: space-between; gap: 16px;
+  font-size: 15px !important; padding-bottom: 18px !important;
