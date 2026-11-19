@@ -339,10 +339,11 @@ html.sx :is(.mat-elevation-z8, .mat-expansion-panel) :is(.mat-elevation-z8, .mat
 html.sx :is(.mat-mdc-table, mat-table, table) { width: 100% !important; }
 html.sx :is(.semester-child, .mat-elevation-z8, .curation_cont, .program-wrapper, .calendar, .page-messages) { overflow-x: auto !important; }
 html.sx :is(mat-header-row, .mat-mdc-header-row) { min-height: 0 !important; padding: 0 0 8px !important; }
-html.sx :is(mat-header-cell, .mat-mdc-header-cell, th) { color: var(--fg2) !important; font-size: 15px !important; padding: 0 12px 0 0 !important; text-align: left !important; }
+html.sx :is(mat-header-cell, .mat-mdc-header-cell, th:not(.mat-calendar-table th)) { color: var(--fg2) !important; font-size: 15px !important; padding: 0 12px 0 0 !important; text-align: left !important; }
 html.sx :is(mat-row, .mat-mdc-row) { min-height: 0 !important; padding: 10px 0 !important; }
 html.sx :is(mat-row, .mat-mdc-row):has(> .mat-column-expandedDetail) { padding: 0 !important; }
-html.sx :is(mat-cell, .mat-mdc-cell, td) { padding: 0 12px 0 0 !important; color: var(--fg) !important; }
+/* Not the date picker's cells: Material sizes its day grid with their padding (the days collapsed into one line). */
+html.sx :is(mat-cell, .mat-mdc-cell, td:not(.mat-calendar-table td)) { padding: 0 12px 0 0 !important; color: var(--fg) !important; }
 html.sx :is(mat-cell, .mat-mdc-cell, mat-header-cell, .mat-mdc-header-cell, td, th) { min-width: 0 !important; overflow-wrap: anywhere !important; overflow: visible !important; }
 html.sx :is(mat-cell, .mat-mdc-cell, mat-header-cell, .mat-mdc-header-cell, td, th) * { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
 html.sx :is(mat-cell, .mat-mdc-cell):is(.mat-column-prof, .mat-column-credit) { color: var(--fg2) !important; font-size: 14px !important; }
@@ -450,6 +451,13 @@ html.sx :is(.mdc-switch__handle, .mdc-switch__shadow) { border-radius: 999px !im
 html.sx .mdc-switch__handle::before, html.sx .mdc-switch__handle::after { background-color: #F2EDEF !important; border-radius: 999px !important; }
 
 /* ---------- Overlays ---------- */
+/* Date picker (the timetable's month): its own sizes, not the portal-table text and button padding above, which pushed
+   the numbers off their boxes and the last week out of the popup. Material sizes each day cell by its td padding. */
+html.sx.sx .mat-calendar { height: auto !important; font-size: 13px !important; line-height: normal !important; }
+html.sx.sx .mat-calendar-table { font-size: 13px !important; line-height: normal !important; }
+html.sx.sx .mat-calendar-table th { padding: 0 0 8px !important; font-size: 11px !important; }
+html.sx.sx .mat-calendar-body-cell { padding: 0 !important; font-size: 13px !important; line-height: normal !important; }
+html.sx.sx .mat-calendar-body-label { padding-top: 0 !important; padding-bottom: 0 !important; height: 28px; font-size: 12px !important; }
 html.sx :is(.mat-mdc-dialog-surface, .mat-mdc-select-panel, .mat-mdc-menu-panel, .mat-datepicker-content) {
   border-radius: var(--r) !important; border: 1px solid var(--line) !important; background-color: var(--box) !important;
   box-shadow: 0 28px 64px -24px var(--shade) !important;
