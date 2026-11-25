@@ -175,12 +175,21 @@ const loginStore = () => {
   };
 };
 let savedLogin, pendingLogin = null, autoLoginTried = false;
+// While the saved login is looked up and typed in, the login page stays hidden (sx-autologin, login.css): it used to
+// show for a moment before the welcome screen. Capped in time, so a silent store or a slow portal still shows the form.
+let autoHideUntil = 0;
+const hideLoginFor = (ms) => { autoHideUntil = ms ? Date.now() + ms : 0; setTimeout(schedule, ms); };
 const forgetLogin = () => { savedLogin = null; pendingLogin = null; loginStore()?.forget(); forgetDashboard(); };
 const askSavedLogin = () => {
   const ls = loginStore();
   if (!ls || savedLogin !== undefined) return;
   savedLogin = null;
-  ls.get((login) => { savedLogin = login && login.u && login.p ? { u: login.u, p: login.p } : null; schedule(); });
+  hideLoginFor(3000);
+  ls.get((login) => {
+    savedLogin = login && login.u && login.p ? { u: login.u, p: login.p } : null;
+    if (!savedLogin) hideLoginFor(0);
+    schedule();
+  });
 };
 // Angular reads the input event; a plain .value change would be ignored.
 const typeInto = (input, value) => {
@@ -210,6 +219,12 @@ const mountRemember = () => {
   const ls = loginStore();
   if (!ls) return;
   const page = document.querySelector('login-component');
+  if (page?.querySelector('.login-form')) askSavedLogin(); // before the check below, so the first frame is hidden too
+  // Shown again as soon as the portal answers with an error (ours or its own dialog).
+  const hide = !!page && Date.now() < autoHideUntil && !page.querySelector('.sx-login-error')
+    && !document.querySelector('.cdk-overlay-container .cdk-overlay-pane:not(:empty)');
+  if (root.classList.contains('sx-autologin') !== hide) root.classList.toggle('sx-autologin', hide);
+  if (hide && !document.querySelector('.sx-route-busy')) document.body.append(el('div', 'sx-route-busy'));
   if (!page) {
     // Signed in: keep (or drop) what was typed, as the checkbox said.
     if (pendingLogin && session()) {
@@ -239,7 +254,8 @@ const mountRemember = () => {
   }
   if (savedLogin && !autoLoginTried) {
     autoLoginTried = true;
-    autoLogin(savedLogin);
+    hideLoginFor(12000);
+    autoLogin(savedLogin).then((sent) => { if (!sent) { hideLoginFor(0); schedule(); } });
   }
 };
 
