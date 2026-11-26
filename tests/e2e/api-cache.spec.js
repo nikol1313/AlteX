@@ -74,3 +74,64 @@ test.describe('offline (the Android app)', () => {
     await expect.poll(() => page.evaluate(() => localStorage.getItem('sx-api-cache'))).toBe('[]');
   });
 });
+
+test('an old read whose request fails is answered from the saved copy, even when the browser thinks it is online', async ({ page }) => {
+  const requests = await openPortal(page, '<div></div>', { api: { '/student/program/get': { name: 'CS' } } });
+  await page.evaluate(`window.__xhr = ${xhr.toString()}`);
+  await page.evaluate(() => window.__xhr('/student/program/get'));
+  // Wi-Fi switched off without the page noticing: the request fails, navigator.onLine stays true.
+  await page.route('**/student/program/get', (route) => route.abort('internetdisconnected'));
+  await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 3600 * 1000; });
+  expect(await page.evaluate(() => navigator.onLine)).toBe(true);
+  expect(await page.evaluate(() => window.__xhr('/student/program/get'))).toMatchObject({ status: 200, body: { name: 'CS' } });
+  expect(requests.filter((u) => u.endsWith('/student/program/get')).length).toBe(2);
+});
+
+test("a portal frame's reads go into the page's own memory", async ({ page }) => {
+  const requests = await openPortal(page, '<iframe src="/tables"></iframe>', { api: { '/student/program/get': { name: 'CS' } } });
+  const frame = page.frame({ url: /\/tables$/ });
+  await frame.waitForLoadState();
+  await frame.evaluate(`window.__xhr = ${xhr.toString()}`);
+  await frame.evaluate(() => window.__xhr('/student/program/get'));
+  await page.evaluate(`window.__xhr = ${xhr.toString()}`);
+  expect(await page.evaluate(() => window.__xhr('/student/program/get'))).toMatchObject({ body: { name: 'CS' } });
+  expect(requests.filter((u) => u.endsWith('/student/program/get')).length).toBe(1);
+});
+
+test('the app opens the sections in a hidden frame after the first signed-in read, once per login', async ({ page }) => {
+  await page.addInitScript('window.__altexApp = true');
+  await openPortal(page, '<div></div>', { api: { '/student/program/get': { name: 'CS' } } });
+  await page.evaluate(`window.__xhr = ${xhr.toString()}`);
+  const warm = page.waitForRequest((r) => r.url().endsWith('/tables') && r.resourceType() === 'document', { timeout: 10000 });
+  await page.evaluate(() => window.__xhr('/student/program/get'));
+  await warm;
+  const frame = page.locator('iframe[aria-hidden="true"]');
+  await expect(frame).toHaveCount(1);
+  await expect(frame).not.toBeVisible();
+});
+
+test('after logging in the app also saves every learning card subject, so each opens offline', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.addInitScript('window.__altexApp = true');
+  const books = [{ id: 11, name: 'Math' }, { id: 12, name: 'Physics' }, { id: 13, name: 'History' }, { id: 14, name: 'Art' }];
+  const requests = await openPortal(page, '<div></div>', {
+    api: { '/student/card': { card: { books } }, '/student/getCardDetails': { result: 'yes', data: [] } },
+  });
+  // The portal's own read of the card, as the learning card page makes it.
+  await page.evaluate(() => new Promise((resolve) => {
+    const x = new XMLHttpRequest();
+    x.open('GET', '/student/card');
+    x.setRequestHeader('Authorization', 'Bearer t');
+    x.addEventListener('loadend', resolve);
+    x.send();
+  }));
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('sx-warmed')), { timeout: 80000 }).not.toBeNull();
+  const details = () => requests.filter((u) => u.endsWith('/student/getCardDetails')).length;
+  expect(details()).toBe(books.length);
+
+  // Tapping a subject never opened online: answered from the saved copy, offline.
+  await page.context().setOffline(true);
+  await page.evaluate(`window.__xhr = ${xhr.toString()}`);
+  expect(await page.evaluate(() => window.__xhr('/student/getCardDetails', '{"resultId":13}'))).toMatchObject({ status: 200, body: { result: 'yes' } });
+  expect(details()).toBe(books.length);
+});
