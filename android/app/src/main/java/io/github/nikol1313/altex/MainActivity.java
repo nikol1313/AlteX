@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.net.ConnectivityManager;
 import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.net.Uri;
@@ -80,6 +81,9 @@ public class MainActivity extends ComponentActivity {
     private View offline;
     private boolean mainFrameFailed;
     private ConnectivityManager.NetworkCallback onNetwork;
+    private OfflineShell shell;
+    /** Set from the network callback; read on the WebView's request threads. */
+    private volatile boolean online = true;
     private String bundle;
     private boolean injectAtDocumentStart;
     private ValueCallback<Uri[]> pendingUpload;
@@ -127,7 +131,8 @@ public class MainActivity extends ComponentActivity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
 
-        bundle = readAsset("altex.js");
+        // window.__altexApp: js/api-cache.js keeps the portal's data across app restarts, for offline use.
+        bundle = "window.__altexApp = true;\n" + readAsset("altex.js");
         // Document start matches the extension's "run_at": "document_start". Older WebViews without it
         // get the bundle once the page has loaded; the extension's code handles both.
         injectAtDocumentStart = WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT);
@@ -187,19 +192,34 @@ public class MainActivity extends ComponentActivity {
             }
         });
 
+        shell = new OfflineShell(this);
+        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+        if (cm != null) online = hasInternet(cm);
+        web.setNetworkAvailable(online);
+
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
             web.loadUrl(PORTAL_ORIGIN + "/");
         }
         UpdateCheck.run(this, installedVersion(), version -> showBanner("update",
                 getString(R.string.update_available, version), () -> openOutside(Uri.parse(UpdateCheck.DOWNLOAD_URL))));
         checkWebView();
-        // Back online while the offline screen shows: load again by itself.
-        ConnectivityManager cm = getSystemService(ConnectivityManager.class);
+        // The page learns of it through navigator.onLine and online/offline events (js/api-cache.js, js/nav.js).
         if (cm != null) {
             onNetwork = new ConnectivityManager.NetworkCallback() {
                 @Override
                 public void onAvailable(Network network) {
-                    runOnUiThread(() -> { if (offline != null && offline.getVisibility() == View.VISIBLE) web.reload(); });
+                    online = true;
+                    runOnUiThread(() -> {
+                        web.setNetworkAvailable(true);
+                        if (offline != null && offline.getVisibility() == View.VISIBLE) web.reload();
+                    });
+                }
+
+                @Override
+                public void onLost(Network network) {
+                    // Wi-Fi handing over to mobile data can report the old network lost after the new one is up.
+                    online = hasInternet(cm);
+                    if (!online) runOnUiThread(() -> web.setNetworkAvailable(false));
                 }
             };
             try {
@@ -287,6 +307,11 @@ public class MainActivity extends ComponentActivity {
         }
     }
 
+    private static boolean hasInternet(ConnectivityManager cm) {
+        NetworkCapabilities caps = cm.getNetworkCapabilities(cm.getActiveNetwork());
+        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    }
+
     private static boolean isPortal(Uri uri) {
         return "https".equals(uri.getScheme()) && PORTAL_HOST.equals(uri.getHost());
     }
@@ -305,7 +330,11 @@ public class MainActivity extends ComponentActivity {
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
             String path = uri.getPath();
-            if (!isPortal(uri) || path == null || !path.startsWith(FONT_PATH)) return null;
+            if (!isPortal(uri) || path == null) return null;
+            if (!path.startsWith(FONT_PATH)) {
+                if (online) shell.saw(request);
+                return online ? null : shell.open(request);
+            }
             String name = path.substring(FONT_PATH.length());
             if (!FONT_NAME.matcher(name).matches()) return null;
             try {
