@@ -1,8 +1,13 @@
 # AlteX — Student Portal
 
-A redesign of the Alte University student portal (`students.alte.edu.ge`): clearer, easier to use, and about **7× faster** when switching between sections.
+[![Tests](https://github.com/nikol1313/AlteX/actions/workflows/tests.yml/badge.svg)](https://github.com/nikol1313/AlteX/actions/workflows/tests.yml)
+[![Android](https://github.com/nikol1313/AlteX/actions/workflows/android.yml/badge.svg)](https://github.com/nikol1313/AlteX/actions/workflows/android.yml)
 
-**[Install on PC](#installation-on-pc)** · **[Install on Android](#installation-on-android)**
+A redesign of the Alte University student portal (`students.alte.edu.ge`): clearer, easier to use, about **7× faster** when switching between sections, and it works **offline** in the Android app.
+
+One codebase ships two ways: a Chrome extension (Manifest V3) and an Android app that injects the same code into a WebView.
+
+**[Install on PC](#installation-on-pc)** · **[Install on Android](#installation-on-android)** · **[How it works](#how-it-works)**
 
 ## Speed
 
@@ -16,6 +21,17 @@ AlteX remembers each section's data, so going back to a section is almost instan
 - **Never stale after a change:** any save or logout clears the memory straight away.
 
 On average a section's data is ready in **0.14 s instead of 0.95 s**. The first visit to a section still waits for the portal's server.
+
+**How it was measured:** the time from opening a section until its data is on screen, on the real portal, with and without AlteX, averaged over the portal's sections. <!-- TODO before pushing: how many runs, which sections, which device/network -->
+
+## Offline (Android)
+
+No connection? The app still opens and shows the last data you saw:
+
+- **The portal's page is kept on the phone.** The portal sends everything with `Cache-Control: no-store`, so the WebView keeps nothing by itself. The app saves its own copy of the page's public files (HTML, scripts, styles), fetched without your cookies, and serves that copy when the phone is offline.
+- **Your data is kept for up to 7 days.** The same cache that makes sections fast is saved on the phone in the app, and while offline it answers with the last copy however old it is.
+- **An "Offline" notice shows** while the connection is gone, and the page reloads by itself when it comes back (unless you have typed something that a reload would lose).
+- **Logging out deletes the saved data.** A change tried while offline never reaches the server, so the saved data stays correct.
 
 ## Problem
 
