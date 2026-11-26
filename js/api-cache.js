@@ -8,14 +8,18 @@
 //   in memory (the reads of each section are learnt as the portal makes them);
 // - anything that changes data (a POST that is not a get…/check… read) empties the memory, so a save or a logout
 //   is never followed by old data.
+// - offline (navigator.onLine false), a read is answered from memory however old, so sections still open with the
+//   last data; a change tried offline never reached the server, so it keeps the memory.
 // Reads only ever go to the portal itself, with the headers the portal sent. Kept in this tab's sessionStorage, so a
-// reload (the Android app reloads on return) keeps it and closing the tab drops it. Any failure here falls back to the
-// portal's normal request.
+// reload keeps it and closing the tab drops it; the Android app (window.__altexApp) keeps it in localStorage for up to
+// KEEP_MS, so the app opens with the last data offline. Log out ('sx-forget', js/login.js) empties it. Any failure here
+// falls back to the portal's normal request.
 (() => {
   if (window.__altexCache) return;
   window.__altexCache = true;
   const FRESH_MS = 10 * 1000; // younger than this: no refresh needed
   const STALE_MS = 5 * 60 * 1000; // older than this: not answered from memory
+  const KEEP_MS = 7 * 24 * 3600 * 1000; // saved data older than this is dropped
   const MAX = 80;
   const SAVE_KEY = 'sx-api-cache';
   const READ = /^(get|check)/i; // last path segment of a portal read: getItems, getMetaNew, check…
@@ -27,12 +31,14 @@
   const cache = new Map();
   const inflight = new Map(); // key -> Promise<entry | null>
 
-  try { for (const [k, v] of JSON.parse(sessionStorage.getItem(SAVE_KEY) || '[]')) cache.set(k, v); } catch { /* none */ }
+  let keep = null;
+  try { keep = window.__altexApp ? localStorage : sessionStorage; } catch { /* storage blocked */ }
+  try { for (const [k, v] of JSON.parse(keep.getItem(SAVE_KEY) || '[]')) if (Date.now() - v.at < KEEP_MS) cache.set(k, v); } catch { /* none */ }
   let saveTimer = 0;
   const save = () => {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      try { sessionStorage.setItem(SAVE_KEY, JSON.stringify([...cache])); } catch { try { sessionStorage.removeItem(SAVE_KEY); } catch { /* blocked */ } }
+      try { keep.setItem(SAVE_KEY, JSON.stringify([...cache])); } catch { try { keep.removeItem(SAVE_KEY); } catch { /* blocked */ } }
     }, 500);
   };
   const forget = () => { cache.clear(); inflight.clear(); save(); };
@@ -117,7 +123,7 @@
     let kind = null;
     try { if (r) kind = kindOf(r.method, new URL(r.url)); } catch { kind = null; }
     if (kind) { wait(1); this.addEventListener('loadend', () => wait(-1), { once: true }); }
-    if (kind === 'write') forget();
+    if (kind === 'write' && navigator.onLine) forget();
     if (kind !== 'read' || (body != null && typeof body !== 'string') || !['', 'text', 'json'].includes(this.responseType)) {
       return send.call(this, body);
     }
@@ -127,10 +133,11 @@
     const req = { method: r.method, url: r.url, headers: { ...r.headers }, body: r.body };
 
     const hit = cache.get(key);
-    if (usable(hit)) {
+    const online = navigator.onLine;
+    if (usable(hit) || (hit && !online)) {
       try {
         answer(this, hit);
-        if (Date.now() - hit.at > FRESH_MS) refresh(key, req, section);
+        if (online && Date.now() - hit.at > FRESH_MS) refresh(key, req, section);
         return undefined;
       } catch { /* fall through to the server */ }
     }
@@ -167,6 +174,8 @@
     if (section === sectionOf(location.pathname)) return;
     for (const [key, hit] of cache) if (hit.section === section && Date.now() - hit.at > FRESH_MS) refresh(key, hit.req, section);
   };
+  // A DOM event, so js/login.js reaches it from the extension's own world too.
+  document.addEventListener('sx-forget', forget);
   document.addEventListener('pointerover', ahead, { passive: true, capture: true });
   document.addEventListener('pointerdown', ahead, { passive: true, capture: true });
 })();
