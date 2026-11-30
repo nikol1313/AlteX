@@ -123,6 +123,18 @@ test('a page loaded offline shows the offline notice straight away', async ({ pa
   await expect(page.locator('.sx-offline')).toBeVisible();
 });
 
+test('the offline strip sits at the top and says "back online" for a moment when the connection returns', async ({ page, context }) => {
+  await openPortal(page, '<div></div>');
+  await context.setOffline(true);
+  const note = page.locator('.sx-offline');
+  await expect(note).toBeVisible();
+  expect(await note.evaluate((n) => n.getBoundingClientRect().top)).toBe(0);
+  await context.setOffline(false);
+  await expect(note).toHaveClass(/sx-back/);
+  await expect(note).toContainText('Back online');
+  await expect(note).toHaveCount(0, { timeout: 5000 });
+});
+
 test('the profile button is the initial alone, with no arrow beside it', async ({ page }) => {
   await openPortal(page, '<user-menu-component><div class="user-menu-top"><div class="user-menu"><span class="user-name-wrapper">Nino</span></div></div></user-menu-component>',
     { student: { id: 1, firstName: 'Nino' } });
