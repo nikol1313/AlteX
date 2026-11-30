@@ -202,8 +202,7 @@ public class MainActivity extends ComponentActivity {
         if (savedInstanceState == null || web.restoreState(savedInstanceState) == null) {
             web.loadUrl(PORTAL_ORIGIN + "/");
         }
-        UpdateCheck.run(this, installedVersion(), version -> showBanner("update",
-                getString(R.string.update_available, version), () -> openOutside(Uri.parse(UpdateCheck.DOWNLOAD_URL))));
+        checkForUpdate();
         checkWebView();
         // The page learns of it through navigator.onLine and online/offline events (js/api-cache.js, js/nav.js).
         if (cm != null) {
@@ -460,6 +459,12 @@ public class MainActivity extends ComponentActivity {
                 openOutside(Uri.parse("https://play.google.com/store/apps/details?id=" + id));
             }
         });
+    }
+
+    /** Banner when GitHub has a newer release (UpdateCheck asks at most every 6 hours, otherwise uses its last answer). */
+    private void checkForUpdate() {
+        UpdateCheck.run(this, installedVersion(), version -> showBanner("update",
+                getString(R.string.update_available, version), () -> openOutside(Uri.parse(UpdateCheck.DOWNLOAD_URL))));
     }
 
     private String installedVersion() {
