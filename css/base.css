@@ -528,6 +528,7 @@ html.sx .sx-offline {
   padding: 4px 12px; font-size: 13px !important; line-height: 1.4 !important; text-align: center;
   background-color: var(--err-bg) !important; border-bottom: 1px solid var(--bad) !important; color: var(--err-fg) !important;
 }
+html.sx .sx-offline.sx-back { background-color: var(--good) !important; border-bottom-color: var(--good) !important; color: #10261A !important; }
 
 /* The portal's paginator ("Items per page: 10", "1 – 10 of 23", arrows): one rounded bar, the page size as a small pill,
    the range muted and the arrows as square buttons. Laid out here in full, not on top of the portal's own layout. */

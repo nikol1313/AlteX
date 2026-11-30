@@ -257,17 +257,27 @@ const labelTableCells = () => {
   }
 };
 
-// Offline: a notice while the connection is gone (otherwise taps just seem to do nothing). Also a page pass
-// (js/main.js): a page loaded offline gets no "offline" event.
+// Offline: a strip across the top while the connection is gone (otherwise taps just seem to do nothing), then
+// "back online" for a moment, like Chrome. Also a page pass (js/main.js): a page loaded offline gets no "offline" event.
 const OFFLINE_TEXT = 'ინტერნეტთან კავშირი არ არის · Offline';
+let backTimer;
 const setOffline = () => {
-  const off = !navigator.onLine;
   let note = document.querySelector('.sx-offline');
-  if (off && !note && document.body) {
-    note = el('div', 'sx-offline', OFFLINE_TEXT);
-    note.setAttribute('role', 'status');
-    document.body.append(note);
-  } else if (!off && note) note.remove();
+  if (!navigator.onLine) {
+    clearTimeout(backTimer);
+    if (!note && document.body) {
+      note = el('div', 'sx-offline', OFFLINE_TEXT);
+      note.setAttribute('role', 'status');
+      document.body.append(note);
+    } else if (note?.classList.contains('sx-back')) {
+      note.classList.remove('sx-back');
+      note.textContent = OFFLINE_TEXT;
+    }
+  } else if (note && !note.classList.contains('sx-back')) {
+    note.classList.add('sx-back');
+    note.textContent = 'კავშირი აღდგა · Back online';
+    backTimer = setTimeout(() => note.remove(), 2500);
+  }
 };
 window.addEventListener('offline', setOffline);
 window.addEventListener('online', setOffline);
