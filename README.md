@@ -101,7 +101,7 @@ flowchart LR
 - **Styles** (`css/`) restyle every section; **content scripts** (`js/`) rebuild the dashboard, timetable and learning card from the portal's own API. They only read: nothing is ever submitted for you.
 - **`js/api-cache.js`** runs in the page's own JavaScript world, before the portal starts, and wraps `XMLHttpRequest`. That is the only place the portal's Angular requests can be seen. Reads are cached (stale-while-revalidate), identical requests in flight are merged, links are fetched ahead on hover, and any write clears the cache. If anything fails it falls back to the portal's normal request.
 - **One source of code, two platforms.** The Android build (`android/app/build.gradle.kts`) reads `manifest.json` and bundles the same CSS and JS into one script, which the WebView injects at document start. There is no second copy to keep in sync.
-- **Android-only parts** are native: saved login encrypted with the Android Keystore (`LoginStore`), file downloads (`Downloads`), update checks against GitHub Releases (`UpdateCheck`), and the offline copy of the page (`OfflineShell`).
+- **Android-only parts** are native: saved login encrypted with the Android Keystore (`LoginStore`), file downloads (`Downloads`), update checks against GitHub Releases on launch and when you come back to the app (`UpdateCheck`), and the offline copy of the page (`OfflineShell`).
 - **Privacy:** nothing leaves the device except the portal's own traffic (and, in the app, an update check against GitHub Releases at most every 6 hours). There is no server, analytics or tracking.
 
 ## Tests and releases

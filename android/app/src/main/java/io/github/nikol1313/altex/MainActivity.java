@@ -260,6 +260,8 @@ public class MainActivity extends ComponentActivity {
         super.onResume();
         boolean away = pausedAt != 0 && System.currentTimeMillis() - pausedAt > RESUME_RELOAD_MS;
         pausedAt = 0;
+        // The app can stay open for days without onCreate running again: look for a new version here too.
+        if (away) checkForUpdate();
         // Offline a reload only shows the same saved copy again, and loses where the student was.
         if (!away || !online || pendingUpload != null || (offline != null && offline.getVisibility() == View.VISIBLE)) return;
         // Something typed or a file picked and not sent yet: keep the page as it is rather than lose it.
