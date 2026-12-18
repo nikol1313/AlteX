@@ -143,3 +143,14 @@ test('the profile button is the initial alone, with no arrow beside it', async (
   expect(await menu.evaluate((m) => getComputedStyle(m, '::after').content)).toBe('none');
   expect(await menu.evaluate((m) => Math.round(m.getBoundingClientRect().width))).toBe(44);
 });
+
+test('e-office: a sent request opened with the eye shows its letter, not an empty dialog', async ({ page }) => {
+  await openPortal(page, '<div></div>', { url: '/chancellery' });
+  const formType = (d) => page.evaluate((d) => JSON.parse(JSON.stringify({ result: 'yes', data: d })).data.formType, d);
+  const sent = { chancelleryNumber: '', formType: 0, comment: null, fileContent: '<p>letter</p>', template: { virtualTemplate: 0 } };
+  expect(await formType(sent)).toBe(1);
+  // the portal's other cases stay as sent: a comment, a virtual template, no letter
+  expect(await formType({ ...sent, comment: 'text' })).toBe(0);
+  expect(await formType({ ...sent, template: { virtualTemplate: 1 } })).toBe(0);
+  expect(await formType({ ...sent, fileContent: '' })).toBe(0);
+});

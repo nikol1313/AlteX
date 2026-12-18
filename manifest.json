@@ -8,7 +8,7 @@
   "content_scripts": [
     {
       "matches": ["https://students.alte.edu.ge/*"],
-      "js": ["js/api-cache.js", "js/program-parts.js"],
+      "js": ["js/api-cache.js", "js/program-parts.js", "js/journal-view.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
