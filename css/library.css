@@ -1,0 +1,62 @@
+@layer sx {
+
+/* ---------- Library (/bib): section menu on the left, the three search fields in a row, the catalogue as a table ---------- */
+/* The site fixes the results box at 635px (overflow hidden) around a 480px inner scroller: the list flows with the page. */
+html.sx.sx .page-messages:has(list-bib-component) { height: auto !important; max-height: none !important; overflow: visible !important; }
+html.sx.sx list-bib-component :is(.filter-contactList-container, .filter-contactList, .filter-contactList > div) { height: auto !important; max-height: none !important; overflow: visible !important; }
+
+/* section menu */
+html.sx.sx .page-messages:has(list-bib-component) .message-types ul { display: flex !important; flex-direction: column; gap: 4px; margin: 0 !important; padding: 0 !important; list-style: none; }
+html.sx.sx .page-messages:has(list-bib-component) .message-types li { width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; }
+html.sx.sx .page-messages:has(list-bib-component) .message-types a {
+  display: block !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 10px 14px !important; border-radius: 10px !important;
+  font-size: 15px !important; line-height: 1.35 !important; white-space: normal !important; cursor: pointer; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out) !important;
+}
+html.sx.sx .page-messages:has(list-bib-component) .message-types a * { font: inherit !important; line-height: inherit !important; color: inherit !important; }
+html.sx.sx .page-messages:has(list-bib-component) .message-types li.active > a { background-color: var(--box-hi) !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
+@media (hover: hover) { html.sx.sx .page-messages:has(list-bib-component) .message-types li:not(.active) > a:hover { background-color: var(--veil) !important; color: var(--fg) !important; } }
+
+/* search fields: boxed inputs, the label inside until the student types */
+html.sx.sx list-bib-component .filter-contactList > div:first-child { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px !important; }
+html.sx.sx list-bib-component .filter-contactList > div:first-child > div { display: block !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; min-width: 0; }
+html.sx.sx list-bib-component mat-form-field { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+html.sx.sx list-bib-component .mat-mdc-form-field-subscript-wrapper { display: none !important; }
+html.sx.sx list-bib-component .mat-mdc-text-field-wrapper {
+  height: 48px !important; padding: 0 8px 0 14px !important; box-sizing: border-box; border-radius: 10px !important;
+  background-color: var(--well) !important; border: 1px solid var(--line) !important; transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out) !important;
+}
+@media (hover: hover) { html.sx.sx list-bib-component .mat-mdc-text-field-wrapper:hover { border-color: var(--line-hi) !important; } }
+html.sx.sx list-bib-component .mat-focused .mat-mdc-text-field-wrapper { border-color: var(--tint-line) !important; box-shadow: var(--ring) !important; }
+html.sx.sx list-bib-component :is(.mat-mdc-form-field-flex, .mat-mdc-form-field-infix) { height: 100% !important; min-height: 0 !important; padding: 0 !important; display: flex !important; align-items: center !important; }
+html.sx.sx list-bib-component .mat-mdc-form-field-infix { position: relative; flex: 1; min-width: 0; }
+html.sx.sx list-bib-component .mdc-floating-label { top: 50% !important; transform: translateY(-50%) !important; font-size: 15px !important; color: var(--fg2) !important; }
+html.sx.sx list-bib-component .mdc-floating-label--float-above { display: none !important; }
+html.sx.sx list-bib-component input { width: 100% !important; font-size: 15px !important; color: var(--fg) !important; }
+html.sx.sx list-bib-component .mat-mdc-form-field-icon-suffix { display: grid !important; place-items: center; padding: 0 !important; color: var(--fg2) !important; }
+html.sx.sx list-bib-component .mat-mdc-form-field-icon-suffix mat-icon { padding: 6px !important; font-size: 20px !important; width: 20px !important; height: 20px !important; line-height: 20px !important; }
+
+@media (min-width: 761px) {
+  html.sx.sx .page-messages:has(list-bib-component) { display: grid !important; grid-template-columns: 190px minmax(0, 1fr); gap: 28px; align-items: start; }
+  html.sx.sx .page-messages:has(list-bib-component) > * { width: auto !important; min-width: 0; height: auto !important; margin: 0 !important; padding: 0 !important; }
+
+  /* catalogue: one row per book, the title widest */
+  /* one box is enough: the table sits flat in the page's box */
+  html.sx.sx list-bib-component mat-table.mat-elevation-z8 { padding: 0 !important; background-color: transparent !important; border: 0 !important; box-shadow: none !important; }
+  html.sx.sx list-bib-component :is(mat-row, mat-header-row) {
+    display: grid !important; grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 112px 84px; column-gap: 16px; align-items: center;
+    min-height: 0 !important; padding: 14px 12px !important; border-bottom: 1px solid var(--line) !important;
+  }
+  html.sx.sx list-bib-component :is(mat-row, mat-header-row) > * { flex: none !important; width: auto !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; overflow-wrap: break-word; }
+  html.sx.sx list-bib-component mat-row:last-of-type { border-bottom: 0 !important; }
+  @media (hover: hover) { html.sx.sx list-bib-component mat-row:hover { background-color: var(--box-hi) !important; } }
+  html.sx.sx list-bib-component :is(mat-header-cell, mat-header-cell *) { font-size: 12px !important; line-height: 1.3 !important; color: var(--fg2) !important; }
+  html.sx.sx list-bib-component mat-cell { font-size: 14px !important; line-height: 1.45 !important; color: var(--fg2) !important; }
+  html.sx.sx list-bib-component mat-cell.mat-column-name { font-size: 15px !important; font-weight: 500 !important; color: var(--fg) !important; }
+  html.sx.sx list-bib-component mat-cell.mat-column-actions { justify-content: flex-end !important; }
+  html.sx.sx list-bib-component mat-cell.mat-column-actions > div { display: flex !important; gap: 4px; }
+  html.sx.sx list-bib-component mat-cell.mat-column-actions .mat-mdc-icon-button { display: grid !important; place-items: center; width: 38px !important; height: 38px !important; padding: 0 !important; border-radius: 8px !important; color: var(--fg2) !important; }
+  @media (hover: hover) { html.sx.sx list-bib-component mat-cell.mat-column-actions .mat-mdc-icon-button:hover { background-color: var(--veil) !important; color: var(--fg) !important; } }
+  html.sx.sx list-bib-component mat-cell.mat-column-actions mat-icon { width: 22px !important; height: 22px !important; font-size: 22px !important; line-height: 22px !important; }
+}
+
+}

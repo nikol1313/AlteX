@@ -636,10 +636,6 @@ html.sx .sx-nav-btn { display: none; }
   html.sx.sx mat-table.sx-cards mat-cell::before { content: attr(data-label); font-size: 12px; line-height: 1.4; color: var(--fg2); }
   html.sx.sx mat-table.sx-cards mat-cell:not([data-label])::before, html.sx.sx mat-table.sx-cards mat-cell[data-label=""]::before { display: none; }
 
-  /* Library: the site fixes the results box at 635px (overflow hidden) around a 480px inner scroller. */
-  html.sx.sx .page-messages:has(list-bib-component) { height: auto !important; max-height: none !important; overflow: visible !important; }
-  html.sx.sx list-bib-component .filter-contactList > div { height: auto !important; max-height: none !important; overflow: visible !important; }
-
   /* Personal data: rows grow with their text; label above value. */
   html.sx.sx .profile-data-line { flex-direction: column !important; height: auto !important; min-height: 0 !important; gap: 2px; padding: 10px 0 !important; border-bottom: 1px solid var(--line) !important; }
   html.sx.sx .profile-data-line > * { text-indent: 0 !important; padding-inline: 0 !important; }
