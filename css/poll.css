@@ -1,0 +1,77 @@
+/* Course and lecturer survey (/poll-response/poll/:id): a title, then one card per question block.
+   Matrix blocks are questions × courses; on narrow screens each question becomes a card with one labelled field per course. */
+@layer sx {
+
+html.sx app-poll-response-form { display: block; max-width: var(--wide); margin-inline: auto; padding-inline: var(--pad); }
+html.sx app-poll-response-form mat-card { display: block; padding: 0 !important; }
+html.sx app-poll-response-form br { display: none; }
+
+html.sx .poll-card-header { font-size: 28px !important; font-weight: 500 !important; line-height: 1.3 !important; margin-bottom: 12px; }
+html.sx app-poll-response-form mat-card > div:nth-child(2) { max-width: 75ch; margin-bottom: 24px; }
+html.sx app-poll-response-form mat-card > div:nth-child(2) * { color: var(--fg2) !important; }
+
+html.sx app-poll-response-form .question-wrapper {
+  background-color: var(--box) !important; border: 1px solid var(--line) !important; border-radius: var(--r) !important;
+  padding: 20px !important; margin: 0 0 20px !important;
+}
+html.sx app-poll-response-form .question_container > div:first-child,
+html.sx app-poll-response-form .question_container > div:first-child * { font-size: 20px !important; font-weight: 500 !important; color: var(--acc) !important; }
+html.sx app-poll-response-form .question_container > div:first-child { margin-bottom: 12px; }
+
+/* The tables are laid out as blocks and grids, not as tables: the portal's column widths squeezed six courses into
+   slivers. Each question takes a full line, its course fields wrap below it, each under its course name. */
+html.sx app-poll-response-form :is(.table-container, table, tbody) {
+  display: block !important; width: auto !important; height: auto !important; max-height: none !important;
+  overflow: visible !important; margin: 0 !important; padding: 0 !important;
+}
+html.sx app-poll-response-form :is(thead, tfoot) { display: none !important; }
+html.sx app-poll-response-form tbody tr {
+  display: grid !important; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 16px;
+  height: auto !important; padding: 20px 0 !important; border-top: 1px solid var(--line) !important;
+}
+html.sx app-poll-response-form tbody :is(th, td) {
+  display: block !important; width: auto !important; min-width: 0 !important; max-width: none !important; height: auto !important;
+  padding: 0 !important; text-align: left !important; position: static !important;
+}
+/* width: the portal's sticky first column does not stretch to the grid line by itself */
+html.sx app-poll-response-form tbody tr > :first-child { grid-column: 1 / -1; width: 100% !important; box-sizing: border-box !important; }
+html.sx app-poll-response-form tbody tr > :first-child * { display: block; width: auto !important; max-width: none !important; text-align: left !important; }
+/* Yes/no and 1-10 answers need far less room than the dropdowns */
+html.sx app-poll-response-form tbody tr:has(mat-radio-group) { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+/* Circles line up even when one answer label wraps to more lines than its neighbours */
+html.sx app-poll-response-form tbody tr > td:has(mat-radio-group) { display: flex !important; flex-direction: column; justify-content: space-between; }
+html.sx app-poll-response-form tbody :is(th, td) * { font-size: 15px !important; }
+html.sx app-poll-response-form td[data-sx-col]::before {
+  content: attr(data-sx-col); display: block; color: var(--fg2); font-size: 14px; margin-bottom: 6px;
+}
+html.sx app-poll-response-form .mat-mdc-form-field-infix { width: auto !important; min-width: 0 !important; }
+/* The field's own border shows focus; no second ring around the text inside it */
+html.sx app-poll-response-form .mat-mdc-select:focus-visible { outline: none !important; }
+
+/* Fields: a filled box instead of Material's underline */
+html.sx app-poll-response-form .mat-mdc-form-field { width: 100%; margin: 0 !important; }
+html.sx app-poll-response-form .mat-mdc-text-field-wrapper {
+  background-color: var(--well) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; padding: 0 10px !important;
+}
+html.sx app-poll-response-form .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper { border-color: var(--pri2) !important; box-shadow: var(--ring) !important; }
+html.sx app-poll-response-form .mat-mdc-form-field:has(.mat-mdc-select:not(.mat-mdc-select-empty)) .mat-mdc-text-field-wrapper {
+  background-color: var(--tint) !important; border-color: var(--tint-line) !important;
+}
+html.sx app-poll-response-form .mat-mdc-select-placeholder { color: var(--fg2) !important; }
+html.sx app-poll-response-form .mat-mdc-form-field-subscript-wrapper { display: none; }
+html.sx app-poll-response-form textarea { min-height: 3lh; }
+
+/* Radio matrices: options stack inside their cell */
+html.sx app-poll-response-form mat-radio-group { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+
+/* The Save button */
+html.sx app-poll-response-form button.mat-mdc-button-base {
+  min-width: 200px; margin: 8px 0 32px; background-color: var(--btn) !important; color: #fff !important; border-radius: 8px !important;
+}
+
+@media (max-width: 899px) {
+  html.sx app-poll-response-form { padding-inline: 12px; }
+  html.sx app-poll-response-form .question-wrapper { padding: 14px !important; }
+}
+
+}
